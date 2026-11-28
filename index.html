@@ -662,6 +662,25 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
 }
 .save-btn:hover{border-color:var(--gold); color:var(--cream)}
 .save-btn.saved{background:rgba(240,183,63,.22); border-color:var(--gold); color:var(--yellow)}
+/* ============ NOV 28 — the saved goldfish (replica idea #30, his
+   commission): when a post is saved, a tiny gold fish swims up from
+   the post's card and docks beside the Saved by me chip — like the
+   Sea remembering what you kept. One fish only; a fresh save resets
+   it mid-swim instead of stacking a school. */
+#bw-save-fish{
+  position:fixed; left:0; top:0; width:38px; height:26px; z-index:9999;
+  pointer-events:none; opacity:0; will-change:transform,opacity;
+  filter:drop-shadow(0 0 6px rgba(240,183,63,.75));
+}
+#bw-save-fish svg{display:block; width:100%; height:100%; overflow:visible}
+#bw-save-fish .bw-fish-tail{transform-box:fill-box; transform-origin:100% 50%; animation:bwFishTail .34s ease-in-out infinite alternate}
+@keyframes bwFishTail{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+#bw-save-fish.bw-fish-docked{animation:bwFishBob 1.7s ease-in-out infinite alternate}
+@keyframes bwFishBob{from{margin-top:-2px}to{margin-top:2px}}
+@media (prefers-reduced-motion: reduce){
+  #bw-save-fish .bw-fish-tail{animation:none}
+  #bw-save-fish.bw-fish-docked{animation:none}
+}
 /* ============ NOV 14 ROUND — bottom post-action row, post editor,
    hub click-through spot, Mariana trench layer ============
    Save / Add to a lake / Edit move OUT of the crowded post head
@@ -4628,10 +4647,78 @@ function bwToggleSave(post){
       .then(function(r){
         if(r.error){ toast(r.error.message); return; }
         toast('Saved to your list.');
+        bwSaveFish(post);
         if(post.media_url) bwDownload(post.media_url);
         bwFetchSocial();
       });
   }
+}
+/* ============ NOV 28 — the saved goldfish (replica idea #30): on a
+   successful save, one small gold fish swims up from the saved post's
+   card along a gentle curve and docks, bobbing, just above the Saved
+   by me chip. Save only — never on unsave. Reduced motion (or no
+   card on screen): no swim, the fish simply fades in at the dock,
+   rests, and fades out. A single shared fish element: a new save
+   cancels and restarts it rather than stacking fish. */
+function bwSaveFish(post){
+  try{
+    var chip = document.getElementById('chip-saved');
+    if(!chip || !post) return;
+    var chipR = chip.getBoundingClientRect();
+    if(!chipR.width || !chipR.height) return; /* Saved chip not on this view */
+    var card = document.querySelector('.post-card[data-bw-soc="' + post.id + '"]');
+    var fish = document.getElementById('bw-save-fish');
+    if(!fish){
+      fish = document.createElement('div');
+      fish.id = 'bw-save-fish';
+      fish.setAttribute('aria-hidden', 'true');
+      fish.innerHTML = '<svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bwFishGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#f0b73f"/><stop offset="1" stop-color="#dd9a26"/></linearGradient></defs><path class="bw-fish-tail" d="M15 16 L3 5 Q8 16 3 27 Z" fill="#e8a91f"/><path d="M13 16 C20 6 34 5 43 13 C45.5 15 45.5 17 43 19 C34 27 20 26 13 16 Z" fill="url(#bwFishGrad)"/><path d="M23 8.5 Q28 2 34 6.5 Q28 9.5 23 8.5 Z" fill="#f0b73f" opacity=".9"/><path d="M26 19.5 Q30 25 25.5 25.5 Q23 22 26 19.5 Z" fill="#dd9a26" opacity=".85"/><path d="M33.5 10.5 Q30.5 16 33.5 21.5" stroke="rgba(21,13,32,.35)" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="38.5" cy="13.8" r="1.9" fill="#150d20"/></svg>';
+      document.body.appendChild(fish);
+    }
+    /* reset any swim / dock / fade already running */
+    fish.getAnimations().forEach(function(a){ a.cancel(); });
+    fish.classList.remove('bw-fish-docked');
+    if(fish._bwTimer){ clearTimeout(fish._bwTimer); fish._bwTimer = null; }
+    var FW = 38, FH = 26;
+    var endX = chipR.left + chipR.width / 2, endY = chipR.top - 12;
+    var place = function(x, y, rot){ return 'translate(' + (x - FW / 2) + 'px,' + (y - FH / 2) + 'px) rotate(' + rot + 'deg)'; };
+    var dock = function(){
+      fish.classList.add('bw-fish-docked');
+      fish._bwTimer = setTimeout(function(){
+        var fade = fish.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' });
+        fade.onfinish = function(){ fish.classList.remove('bw-fish-docked'); fish.style.opacity = '0'; };
+      }, 2600);
+    };
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(reduce || !card){
+      fish.style.opacity = '1';
+      fish.style.transform = place(endX, endY, 0);
+      dock();
+      return;
+    }
+    var btn = card.querySelector('.save-btn');
+    var sr = (btn || card).getBoundingClientRect();
+    var x0 = sr.left + sr.width / 2, y0 = sr.top + sr.height / 2;
+    /* gentle curve: a quadratic bezier with its control point pushed
+       sideways, sampled into WAAPI keyframes so the nose follows the
+       tangent the whole way up, levelling out as it reaches the dock */
+    var cx = (x0 + endX) / 2 + Math.min(90, Math.abs(endX - x0) / 2 + 30) * (endX >= x0 ? 1 : -1);
+    var cy = (y0 + endY) / 2;
+    var frames = [], N = 14, i, t, mt, x, y, dx, dy, rot;
+    for(i = 0; i <= N; i++){
+      t = i / N; mt = 1 - t;
+      x = mt * mt * x0 + 2 * mt * t * cx + t * t * endX;
+      y = mt * mt * y0 + 2 * mt * t * cy + t * t * endY;
+      dx = 2 * mt * (cx - x0) + 2 * t * (endX - cx);
+      dy = 2 * mt * (cy - y0) + 2 * t * (endY - cy);
+      rot = Math.atan2(dy, dx) * 180 / Math.PI;
+      if(t > 0.7) rot = rot * (1 - (t - 0.7) / 0.3);
+      frames.push({ transform: place(x, y, rot), opacity: i === 0 ? 0 : 1, offset: t });
+    }
+    fish.style.opacity = '1';
+    var swim = fish.animate(frames, { duration: 1150, easing: 'ease-in-out', fill: 'forwards' });
+    swim.onfinish = dock;
+  }catch(e){}
 }
 /* ============ NOV 14 — HUB DOORS + POST EDITOR ============ */
 function bwIsAudioUrl(u){

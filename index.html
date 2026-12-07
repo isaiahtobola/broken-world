@@ -596,7 +596,7 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
    nobody ever wonders where they are in the set. */
 .bw-carousel{position:relative; overflow:hidden; background:#0d0817}
 .bw-car-track{display:flex; transition:transform .45s ease; touch-action:pan-y}
-.bw-car-slide{flex:0 0 100%; min-width:0}
+.bw-car-slide{flex:0 0 100%; min-width:0; display:flex; align-items:center; justify-content:center}
 .bw-carousel .bw-car-slide img{width:100%; max-height:430px; object-fit:contain; display:block; border:0; border-radius:0; -webkit-user-drag:none; user-select:none}
 .bw-car-btn{position:absolute; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:1px solid rgba(240,183,63,.55); background:rgba(21,13,32,.72); color:var(--yellow); font-size:24px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; z-index:2}
 .bw-car-btn:hover{background:rgba(240,183,63,.85); color:var(--ink)}
@@ -606,6 +606,17 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
 .bw-car-dots{position:absolute; left:0; right:0; bottom:10px; display:flex; justify-content:center; gap:7px; z-index:2}
 .bw-car-dot{width:9px; height:9px; border-radius:50%; border:1px solid rgba(240,183,63,.7); background:rgba(21,13,32,.55); padding:0; cursor:pointer}
 .bw-car-dot.on{background:var(--gold)}
+/* ROUND 3 — COMPOSER STAGING (Sea posts): the photos you pick
+   line up as thumbnails over the composer before they post,
+   each with its own ✕ to take just that one back out. What the
+   thumbnails show is exactly what posts. */
+.bw-stage{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.bw-stage:empty{display:none}
+.bw-stage-item{position:relative; width:64px; height:64px; border-radius:10px; overflow:hidden; border:1px solid rgba(240,183,63,.45); background:#0d0817; flex:0 0 auto}
+.bw-stage-item img, .bw-stage-item video{width:100%; height:100%; object-fit:cover; display:block}
+.bw-stage-item .bw-stage-tag{position:absolute; left:0; right:0; bottom:0; font-family:var(--mono); font-size:9.5px; letter-spacing:.06em; color:var(--cream); background:rgba(21,13,32,.78); text-align:center; padding:2px 1px}
+.bw-stage-x{position:absolute; top:0; right:0; width:20px; height:20px; border:0; border-radius:0 0 0 9px; background:rgba(13,7,22,.88); color:var(--cream); font-size:13px; line-height:1; cursor:pointer; padding:0; z-index:2}
+.bw-stage-x:hover{background:rgba(240,183,63,.9); color:var(--ink)}
 /* ROUND 2 — FILE SHARE COVER ART: the owner's own picture rides
    beside their file, SoundCloud-style. */
 .file-cover{width:54px; height:54px; object-fit:cover; border-radius:10px; border:1px solid rgba(240,183,63,.45); margin-right:14px; align-self:center; flex:0 0 auto}
@@ -666,7 +677,11 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
    commission): when a post is saved, a tiny gold fish swims up from
    the post's card and docks beside the Saved by me chip — like the
    Sea remembering what you kept. One fish only; a fresh save resets
-   it mid-swim instead of stacking a school. */
+   it mid-swim instead of stacking a school.
+   DEC 3, 2026 — v2 (his spec): the docked fish no longer bobs on a
+   CSS margin animation and fades — bwSaveFish's patrol loop owns
+   its transform every frame (patrol + bob + the pin to the chip),
+   so there is no docked animation here anymore. */
 #bw-save-fish{
   position:fixed; left:0; top:0; width:38px; height:26px; z-index:9999;
   pointer-events:none; opacity:0; will-change:transform,opacity;
@@ -675,11 +690,8 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
 #bw-save-fish svg{display:block; width:100%; height:100%; overflow:visible}
 #bw-save-fish .bw-fish-tail{transform-box:fill-box; transform-origin:100% 50%; animation:bwFishTail .34s ease-in-out infinite alternate}
 @keyframes bwFishTail{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-#bw-save-fish.bw-fish-docked{animation:bwFishBob 1.7s ease-in-out infinite alternate}
-@keyframes bwFishBob{from{margin-top:-2px}to{margin-top:2px}}
 @media (prefers-reduced-motion: reduce){
   #bw-save-fish .bw-fish-tail{animation:none}
-  #bw-save-fish.bw-fish-docked{animation:none}
 }
 /* ============ NOV 14 ROUND — bottom post-action row, post editor,
    hub click-through spot, Mariana trench layer ============
@@ -749,8 +761,8 @@ html.bw-mob #sea-rays{display:block; position:absolute; left:0; right:0; top:0; 
    light is gone. */
 html.bw-mob #sea-rays .rays-space{position:absolute; left:0; right:0; top:0; height:calc(10000px - var(--hdr, 401px))}
 html.bw-mob #sea-rays .surface-light{position:absolute; left:0; right:0; top:0; height:62vh;
-  background:radial-gradient(ellipse 95% 48% at 30% -12%, rgba(196,242,255,.38), transparent 62%),
-    radial-gradient(ellipse 72% 42% at 78% -10%, rgba(255,242,196,.24), transparent 62%),
+  background:radial-gradient(ellipse 100% 50% at 50% -12%, rgba(196,242,255,.40), transparent 62%),
+    radial-gradient(ellipse 64% 40% at 50% -10%, rgba(255,242,196,.22), transparent 62%),
     linear-gradient(180deg, rgba(170,228,248,.16), transparent 72%)}
 html.bw-mob #sea-rays .streaks{position:absolute; left:-10%; right:-10%; top:0; height:calc(10000px - var(--hdr, 401px));
   background:repeating-linear-gradient(105deg, transparent 0 90px, rgba(178,232,250,.05) 90px 92px, transparent 92px 190px);
@@ -774,13 +786,31 @@ html.bw-mob #sea-rays .streaks{position:absolute; left:-10%; right:-10%; top:0; 
 html.bw-mob #sea-rays .raybeam{position:absolute; top:-24vh; height:calc(10000px - var(--hdr, 401px) + 24vh);
   background:linear-gradient(180deg, rgba(255,247,208,.55), rgba(198,238,255,.21) 30%, rgba(198,238,255,.115) 55%, rgba(198,238,255,.04) 78%, rgba(198,238,255,.01) 92%, transparent 100%);
   filter:blur(7px); mix-blend-mode:screen; transform-origin:50% 0; transform:rotate(16deg);
-  animation:bwRayShimmer 8s ease-in-out infinite alternate; will-change:opacity, transform}
-html.bw-mob #sea-rays .raybeam.b1{left:15%; width:118px; animation-duration:9s}
-html.bw-mob #sea-rays .raybeam.b2{left:32%; width:52px; animation-duration:6.5s; animation-delay:-2s}
-html.bw-mob #sea-rays .raybeam.b3{left:48%; width:168px; animation-duration:11s; animation-delay:-5s}
-html.bw-mob #sea-rays .raybeam.b4{left:67%; width:64px; animation-duration:7.5s; animation-delay:-1s}
-html.bw-mob #sea-rays .raybeam.b5{left:83%; width:138px; animation-duration:10s; animation-delay:-4s}
-html.bw-mob #sea-rays .raybeam.b6{left:99%; width:56px; animation-duration:6s; animation-delay:-3s}
+  animation:bwRayShimmer 8s ease-in-out infinite alternate}
+  /* DEC 6, 2026 — SCROLL TROUBLESHOOT (his report: lag + black
+     bands at the screen edges while scrolling, phone included):
+     the beams no longer carry will-change. The hint asked the
+     phone to keep six ~10,200 px-tall filtered, blended layers
+     permanently promoted — the same self-promotion cost the
+     clones already dropped for being "most of the mobile scroll
+     cost" (see the clone note below). will-change is a hint,
+     never a pixel: the shimmer animation runs exactly as
+     before, the picture is unchanged, and the compositor is
+     free to tile the layer as it scrolls instead of holding
+     the whole 450 m of light in promoted layers — the late
+     tiles were painting in as near-black bands over the water. */
+html.bw-mob #sea-rays .raybeam.b1{left:15%; width:52px; animation-duration:9s;
+  background:linear-gradient(180deg, rgba(255,247,208,.20), rgba(198,238,255,.076) 30%, rgba(198,238,255,.042) 55%, rgba(198,238,255,.015) 78%, rgba(198,238,255,.004) 92%, transparent 100%)}
+html.bw-mob #sea-rays .raybeam.b2{left:32%; width:88px; animation-duration:6.5s; animation-delay:-2s;
+  background:linear-gradient(180deg, rgba(255,247,208,.38), rgba(198,238,255,.145) 30%, rgba(198,238,255,.079) 55%, rgba(198,238,255,.028) 78%, rgba(198,238,255,.007) 92%, transparent 100%)}
+html.bw-mob #sea-rays .raybeam.b3{left:41%; width:196px; animation-duration:11s; animation-delay:-5s;
+  background:linear-gradient(180deg, rgba(255,247,208,.80), rgba(198,238,255,.305) 30%, rgba(198,238,255,.167) 55%, rgba(198,238,255,.058) 78%, rgba(198,238,255,.015) 92%, transparent 100%)}
+html.bw-mob #sea-rays .raybeam.b4{left:67%; width:88px; animation-duration:7.5s; animation-delay:-1s;
+  background:linear-gradient(180deg, rgba(255,247,208,.38), rgba(198,238,255,.145) 30%, rgba(198,238,255,.079) 55%, rgba(198,238,255,.028) 78%, rgba(198,238,255,.007) 92%, transparent 100%)}
+html.bw-mob #sea-rays .raybeam.b5{left:80%; width:118px; animation-duration:10s; animation-delay:-4s;
+  background:linear-gradient(180deg, rgba(255,247,208,.24), rgba(198,238,255,.092) 30%, rgba(198,238,255,.050) 55%, rgba(198,238,255,.017) 78%, rgba(198,238,255,.004) 92%, transparent 100%)}
+html.bw-mob #sea-rays .raybeam.b6{left:99%; width:48px; animation-duration:6s; animation-delay:-3s;
+  background:linear-gradient(180deg, rgba(255,247,208,.15), rgba(198,238,255,.057) 30%, rgba(198,238,255,.031) 55%, rgba(198,238,255,.011) 78%, rgba(198,238,255,.003) 92%, transparent 100%)}
 /* the tiled copies ride deeper water (they only enter the screen
    past ~59 m, where the light is already thin): they hold the
    shimmer's mean opacity instead of animating, and drop their
@@ -2430,6 +2460,7 @@ html.kint-lock{overflow:hidden !important}
           <div class="composer-main">
             <textarea id="sea-post-text" rows="3" placeholder="Share something with the Sea…" aria-label="Write a post"></textarea>
             <div class="media-row"><input type="url" class="media-link" placeholder="GIF / image / video link (optional)" aria-label="Media link"><label class="media-up">⬆ Upload<input type="file" class="media-file" accept="image/*,video/*" multiple hidden></label><span class="media-name"></span></div>
+            <div class="bw-stage" aria-label="Photos staged for this post"></div>
             <div class="up-bar" hidden><div class="up-track"><div class="up-fill"></div></div><span class="up-pct">0%</span></div>
             <div class="composer-actions"><span class="composer-note">Open to read — join or log in to post</span><select id="sea-lake-sel" class="media-link" style="max-width:210px" hidden aria-label="Post into a lake"><option value="">Post to: The Sea</option></select><button class="post-btn" id="sea-post-btn">Post</button></div>
           </div>
@@ -2493,6 +2524,7 @@ html.kint-lock{overflow:hidden !important}
       <div class="composer-main">
         <textarea id="hub-post-text" rows="3" placeholder="Share something with the Hub…" aria-label="Write a post"></textarea>
         <div class="media-row"><input type="url" class="media-link" placeholder="GIF / image / video link (optional)" aria-label="Media link"><label class="media-up">⬆ Upload<input type="file" class="media-file" accept="image/*,video/*" multiple hidden></label><span class="media-name"></span></div>
+        <div class="bw-stage" aria-label="Photos staged for this post"></div>
         <div class="up-bar" hidden><div class="up-track"><div class="up-fill"></div></div><span class="up-pct">0%</span></div>
         <div class="composer-actions"><span class="composer-note">Open to read — join or log in to post</span><button class="post-btn" id="hub-post-btn">Post</button></div>
       </div>
@@ -3992,6 +4024,7 @@ function liveMakePost(textareaId){
     if(mediaUrls && mediaUrls.length > 1 && !BW.noMediaUrls) payload.media_urls = mediaUrls;
     var afterPost = function(msg){
       ta.value = ''; if(linkEl) linkEl.value = ''; if(fileEl) fileEl.value = '';
+      if(fileEl && fileEl.__bwClearStage) fileEl.__bwClearStage();
       var nm = comp ? comp.querySelector('.media-name') : null; if(nm) nm.textContent = '';
       bwFetchPosts();
       /* honesty (same Nov 13 hotfix): if the view the poster is standing
@@ -4655,11 +4688,14 @@ function bwToggleSave(post){
 }
 /* ============ NOV 28 — the saved goldfish (replica idea #30): on a
    successful save, one small gold fish swims up from the saved post's
-   card along a gentle curve and docks, bobbing, just above the Saved
-   by me chip. Save only — never on unsave. Reduced motion (or no
-   card on screen): no swim, the fish simply fades in at the dock,
-   rests, and fades out. A single shared fish element: a new save
-   cancels and restarts it rather than stacking fish. */
+   card along a gentle curve and docks just above the Saved by me
+   chip. Save only — never on unsave. A single shared fish element:
+   a new save cancels and restarts it rather than stacking fish.
+   DEC 3, 2026 — v2 (his spec) lives in the dock() below: the fish
+   no longer fades away; it patrols above the chip and stays pinned
+   to it through any scroll for the rest of the visit. Reduced
+   motion (or no card on screen): no swim — it fades in at the dock
+   and sits there, still tracking the chip. */
 function bwSaveFish(post){
   try{
     var chip = document.getElementById('chip-saved');
@@ -4675,25 +4711,62 @@ function bwSaveFish(post){
       fish.innerHTML = '<svg viewBox="0 0 48 32" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bwFishGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#f0b73f"/><stop offset="1" stop-color="#dd9a26"/></linearGradient></defs><path class="bw-fish-tail" d="M15 16 L3 5 Q8 16 3 27 Z" fill="#e8a91f"/><path d="M13 16 C20 6 34 5 43 13 C45.5 15 45.5 17 43 19 C34 27 20 26 13 16 Z" fill="url(#bwFishGrad)"/><path d="M23 8.5 Q28 2 34 6.5 Q28 9.5 23 8.5 Z" fill="#f0b73f" opacity=".9"/><path d="M26 19.5 Q30 25 25.5 25.5 Q23 22 26 19.5 Z" fill="#dd9a26" opacity=".85"/><path d="M33.5 10.5 Q30.5 16 33.5 21.5" stroke="rgba(21,13,32,.35)" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="38.5" cy="13.8" r="1.9" fill="#150d20"/></svg>';
       document.body.appendChild(fish);
     }
-    /* reset any swim / dock / fade already running */
+    /* reset any swim / patrol already running */
     fish.getAnimations().forEach(function(a){ a.cancel(); });
     fish.classList.remove('bw-fish-docked');
     if(fish._bwTimer){ clearTimeout(fish._bwTimer); fish._bwTimer = null; }
+    if(fish._bwPatrol){ cancelAnimationFrame(fish._bwPatrol); fish._bwPatrol = 0; }
+    fish._bwGen = (fish._bwGen || 0) + 1;
+    fish._bwDocked = false;
     var FW = 38, FH = 26;
     var endX = chipR.left + chipR.width / 2, endY = chipR.top - 12;
     var place = function(x, y, rot){ return 'translate(' + (x - FW / 2) + 'px,' + (y - FH / 2) + 'px) rotate(' + rot + 'deg)'; };
-    var dock = function(){
-      fish.classList.add('bw-fish-docked');
-      fish._bwTimer = setTimeout(function(){
-        var fade = fish.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' });
-        fade.onfinish = function(){ fish.classList.remove('bw-fish-docked'); fish.style.opacity = '0'; };
-      }, 2600);
-    };
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    /* DEC 3, 2026 — GOLDFISH v2 (his spec): the dock no longer
+       bobs a while and fades away. A rAF loop re-seats the fish
+       from the chip's live getBoundingClientRect EVERY frame, so
+       once it has arrived it hovers 12 px above the Saved by me
+       chip through any scroll — finger or mouse — any resize, any
+       depth, for the rest of the visit; and it patrols a short
+       run of X above the chip, turning at each end of the run.
+       If the chip leaves the stage (another room), the fish waits
+       invisible alongside it and is back on station the moment
+       the chip is. Reduced motion: no patrol, no bob — the fish
+       simply sits above the chip, still tracking it frame by
+       frame. One fish only, as ever: a fresh save restarts it. */
+    var dock = function(){
+      if(fish._bwDocked) return;
+      fish._bwDocked = true;
+      fish.classList.add('bw-fish-docked');
+      /* release the swim/fade fill so the loop owns the transform */
+      fish.getAnimations().forEach(function(a){ a.cancel(); });
+      var t0 = performance.now();
+      var step = function(now){
+        var r = chip.getBoundingClientRect();
+        if(r.width && r.height){
+          fish.style.opacity = '1';
+          var cxp = r.left + r.width / 2;
+          var ph = (now - t0) / 1000;
+          var amp = Math.min(34, Math.max(16, r.width * 0.30));
+          var off = reduce ? 0 : Math.sin(ph * 1.5) * amp;
+          var bob = reduce ? 0 : Math.sin(ph * 2.3) * 2;
+          var dir = reduce ? 1 : (Math.cos(ph * 1.5) >= 0 ? 1 : -1);
+          var tilt = reduce ? 0 : Math.sin(ph * 1.5) * 3;
+          fish.style.transform = 'translate(' + (cxp + off - FW / 2) + 'px,' + (r.top - 12 - FH / 2 + bob) + 'px) rotate(' + tilt + 'deg) scaleX(' + dir + ')';
+        } else {
+          fish.style.opacity = '0';
+        }
+        fish._bwPatrol = requestAnimationFrame(step);
+      };
+      step(performance.now());
+    };
     if(reduce || !card){
-      fish.style.opacity = '1';
+      fish.style.opacity = '0';
       fish.style.transform = place(endX, endY, 0);
-      dock();
+      var gen = fish._bwGen;
+      var fadeIn = fish.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
+      fadeIn.onfinish = dock;
+      setTimeout(function(){ if(fish._bwGen === gen) dock(); }, 700); /* belt-and-braces if the fade's finish is ever missed */
       return;
     }
     var btn = card.querySelector('.save-btn');
@@ -5037,14 +5110,105 @@ function bwDecorate(){
     });
   });
 }
-/* composer upload buttons show the staged file's name */
-document.querySelectorAll('.media-file').forEach(function(f){
-  f.addEventListener('change', function(){
-    var nm = f.closest('.media-row') ? f.closest('.media-row').querySelector('.media-name') : null;
-    if(nm){
-      var picked = f.files ? f.files.length : 0;
-      nm.textContent = !picked ? '' : (picked === 1 ? f.files[0].name : picked + ' files picked \u2014 photos ride as one carousel');
+/* ROUND 3 — COMPOSER STAGING: the files you pick line up as
+   thumbnails over the composer before they post, and the ✕ on a
+   thumbnail takes just that one back out. The staged set IS the
+   input's file list (kept in step by bwStageSync), so the Post
+   button sends exactly what the thumbnails promise. One post
+   carries up to BW_STAGE_MAX photos; the rest wait for the next
+   post. On a browser too old to hand an input a custom file
+   list, staging falls back to the classic behavior — the latest
+   pick is the whole pick, and ✕ clears it. */
+var BW_STAGE_MAX = 10;
+function bwStageSync(f, staged){
+  try{
+    var dt = new DataTransfer();
+    staged.forEach(function(x){ dt.items.add(x.file); });
+    f.files = dt.files;
+    return true;
+  }catch(e){ return false; }
+}
+function bwStageEntry(file){
+  var isVid = !!(file.type && file.type.indexOf('video/') === 0);
+  var isImg = !!(file.type && file.type.indexOf('image/') === 0);
+  return { file: file, isVid: isVid, url: (isVid || isImg) ? URL.createObjectURL(file) : null };
+}
+function bwStageRender(f){
+  var comp = f.closest ? f.closest('.post-composer') : null;
+  if(!comp) return;
+  var strip = comp.querySelector('.bw-stage');
+  var nm = comp.querySelector('.media-name');
+  var staged = f.__bwStaged || [];
+  if(nm){
+    nm.textContent = !staged.length ? ''
+      : (staged.length === 1 ? staged[0].file.name
+      : staged.length + ' photos staged \u2014 they ride as one carousel');
+  }
+  if(!strip) return;
+  strip.innerHTML = '';
+  staged.forEach(function(x, i){
+    var item = document.createElement('div'); item.className = 'bw-stage-item';
+    if(x.url && x.isVid){
+      var vd = document.createElement('video'); vd.src = x.url; vd.muted = true; vd.playsInline = true; vd.preload = 'metadata';
+      item.appendChild(vd);
+      var tg = document.createElement('span'); tg.className = 'bw-stage-tag'; tg.textContent = 'VIDEO'; item.appendChild(tg);
+    } else if(x.url){
+      var im = document.createElement('img'); im.src = x.url; im.alt = x.file.name || 'Picked photo';
+      item.appendChild(im);
+    } else {
+      var tg2 = document.createElement('span'); tg2.className = 'bw-stage-tag'; tg2.textContent = 'FILE'; item.appendChild(tg2);
     }
+    var xb = document.createElement('button'); xb.type = 'button'; xb.className = 'bw-stage-x'; xb.textContent = '\u2715';
+    xb.title = 'Take this one out'; xb.setAttribute('aria-label', 'Remove ' + (x.file.name || 'this file') + ' from the post');
+    xb.addEventListener('click', function(){
+      var st = f.__bwStaged || [];
+      var gone = st.splice(i, 1)[0];
+      if(gone && gone.url) URL.revokeObjectURL(gone.url);
+      if(!st.length){ f.value = ''; }
+      else if(f.__bwSyncOk === false){
+        /* a native file list cannot lose just one — the ✕
+           honestly clears the whole pick instead of lying */
+        st.forEach(function(y){ if(y.url) URL.revokeObjectURL(y.url); });
+        f.__bwStaged = []; f.value = '';
+        bwStageRender(f); return;
+      }
+      else { bwStageSync(f, st); }
+      bwStageRender(f);
+    });
+    item.appendChild(xb);
+    strip.appendChild(item);
+  });
+}
+document.querySelectorAll('.post-composer .media-file').forEach(function(f){
+  f.__bwStaged = [];
+  f.__bwSyncOk = true;
+  f.__bwClearStage = function(){
+    (f.__bwStaged || []).forEach(function(x){ if(x.url) URL.revokeObjectURL(x.url); });
+    f.__bwStaged = [];
+    bwStageRender(f);
+  };
+  f.addEventListener('change', function(){
+    var picked = f.files ? Array.prototype.slice.call(f.files) : [];
+    if(!picked.length) return;
+    var staged = f.__bwStaged || [];
+    var capped = false;
+    picked.forEach(function(file){
+      var dup = staged.some(function(x){ return x.file.name === file.name && x.file.size === file.size && x.file.lastModified === file.lastModified; });
+      if(dup) return;
+      if(staged.length >= BW_STAGE_MAX){ capped = true; return; }
+      staged.push(bwStageEntry(file));
+    });
+    f.__bwStaged = staged;
+    f.__bwSyncOk = bwStageSync(f, staged);
+    if(!f.__bwSyncOk){
+      /* the input cannot wear a custom set — fall back to the
+         latest pick alone, so the thumbnails never promise
+         more than the Post button will send */
+      staged.forEach(function(x){ if(x.url) URL.revokeObjectURL(x.url); });
+      f.__bwStaged = picked.slice(0, BW_STAGE_MAX).map(bwStageEntry);
+    }
+    bwStageRender(f);
+    if(capped && window.toast) toast('One post carries up to ' + BW_STAGE_MAX + ' photos \u2014 the rest wait for the next post.');
   });
 });
 
@@ -5928,6 +6092,13 @@ window.__bwAuth = function(form){
     card.appendChild(head);
     if(p.text){ var body = document.createElement('p'); body.className = 'post-body'; body.textContent = p.text; card.appendChild(body); }
     var urls = (p.media_urls && p.media_urls.length) ? p.media_urls : (p.media_url ? [p.media_url] : []);
+    /* ROUND 3: a photo set rides here as the same carousel the
+       Sea feed shows — one photo, a video, or a song keeps the
+       classic stacked rendering below */
+    if(urls.length > 1 && typeof bwCarouselNode === 'function' && urls.every(function(u){ return !bwIsAudioUrl(u) && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u); })){
+      card.appendChild(bwCarouselNode(urls));
+      return card;
+    }
     urls.forEach(function(u){
       var m;
       if(bwIsAudioUrl(u)){ m = document.createElement('audio'); m.controls = true; m.src = u; m.className = 'up-media-audio'; }
@@ -7249,23 +7420,110 @@ runners['sea-canvas'] = function(canvas, ctx, state){
     var cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
     var g = cv.getContext('2d');
     var vg = g.createLinearGradient(0, 0, 0, sh);
-    vg.addColorStop(0, 'rgba(255,247,208,0.649)');
-    vg.addColorStop(0.30, 'rgba(198,238,255,0.248)');
-    vg.addColorStop(0.55, 'rgba(198,238,255,0.136)');
-    vg.addColorStop(0.78, 'rgba(198,238,255,0.047)');
-    vg.addColorStop(0.92, 'rgba(198,238,255,0.012)');
+    /* NOV 30, 2026 — THE SOFT MELT (his word: denser rays, and work
+       on "fading opacity and gradient"): the old six stops dropped
+       off a knee (0.649 -> 0.248 by 0.30) and then tailed away; the
+       melt is a smooth shoulder now — eleven stops easing down one
+       curve, still spending itself to exactly zero at the sprite's
+       foot, so the 450 m law is untouched and the light thins like
+       light, not like a ramp. The peak is trimmed a touch
+       (0.649 -> 0.600) because the field carries twice the beams. */
+    vg.addColorStop(0, 'rgba(255,247,208,0.600)');
+    vg.addColorStop(0.12, 'rgba(236,246,255,0.452)');
+    vg.addColorStop(0.25, 'rgba(198,238,255,0.330)');
+    vg.addColorStop(0.38, 'rgba(198,238,255,0.232)');
+    vg.addColorStop(0.50, 'rgba(198,238,255,0.158)');
+    vg.addColorStop(0.62, 'rgba(198,238,255,0.102)');
+    vg.addColorStop(0.72, 'rgba(198,238,255,0.062)');
+    vg.addColorStop(0.82, 'rgba(198,238,255,0.032)');
+    vg.addColorStop(0.90, 'rgba(198,238,255,0.014)');
+    vg.addColorStop(0.96, 'rgba(198,238,255,0.004)');
     vg.addColorStop(1, 'rgba(198,238,255,0)');
     g.fillStyle = vg; g.fillRect(0, 0, sw, sh);
     var hg = g.createLinearGradient(0, 0, sw, 0);
     for(var si2 = 0; si2 <= 16; si2++){
       var uu = si2 / 16 * 2 - 1;
-      hg.addColorStop(si2 / 16, 'rgba(0,0,0,' + Math.pow(Math.max(0, 1 - uu * uu), 1.3).toFixed(3) + ')');
+      hg.addColorStop(si2 / 16, 'rgba(0,0,0,' + Math.pow(Math.max(0, 1 - uu * uu), 1.15).toFixed(3) + ')'); /* Nov 30, 2026: bell eased 1.3 -> 1.15 — wider, softer sides, so the denser field blends beam into beam */
     }
     g.globalCompositeOperation = 'destination-in';
     g.fillStyle = hg; g.fillRect(0, 0, sw, sh);
     g.globalCompositeOperation = 'source-over';
     for(var kk in SP_BEAM_SPRITES){ if(kk.split('|')[0] === String(bi)) delete SP_BEAM_SPRITES[kk]; }
     SP_BEAM_SPRITES[key] = cv;
+    return cv;
+  }
+
+  /* — THE SUN FIELD SPRITE (Dec 7, 2026, his word: the PC rays
+     should read "like the mobile one — thick centered, and than
+     just gradients or fades out across the screen"): ONE sprite
+     spanning the whole page width replaces the thirteen beam
+     sprites on the PC canvas. Down its length it carries the
+     beam sprite's own eleven-stop melt (stored at quarter
+     height, stretched back by drawImage), so the 450 m law is
+     the same law. Across its width, instead of one beam's bell,
+     a sun profile is masked in: a thick centred door (gaussian,
+     σ 0.150 of the width), soft shoulders at 0.295 / 0.705
+     (0.46 strength), and a low broad base glow (0.20, σ 0.520)
+     that reaches both edges — the sum sampled at 33 stops and
+     clamped, so the field's brightness is a smooth curve of x:
+     full at the centre, fading out across the screen, dim but
+     alive at the edges, and flat enough at both ends that the
+     period tiling the lean requires shows no seam. It is
+     rendered at a capped width (1024) and stretched — a profile
+     this smooth stretches invisibly, the same argument the
+     quarter-height melt already rides on. Cached against the
+     canvas width and the beam-length bucket, like the beam
+     sprites; the beams' sprite cache above is retired with
+     them (spBeamSprite stays defined for the record).
+     The sprite's TOP is feathered in along its length — alpha
+     ramps 0 -> full across the stretch from the sprite's head
+     to the surface line (the 0.24·vh anchor depth): a beam's
+     top edge was a short segment hidden in the clean band, but
+     the field's top edge is one full-width diagonal, and
+     unfeathered it printed as a hard line across that band
+     (caught on the bench, Dec 7). The fade-in lives exactly in
+     the Nov 17 clean band — plain water under the header, the
+     light gathering as it enters — and the surface line itself
+     keeps full strength. — */
+  var SP_FIELD_SPRITE = null;
+  function spSunFieldSprite(W3, blen3, vh3){
+    var key = Math.round(W3) + '|' + Math.round(blen3 / 128) + '|' + Math.round(vh3);
+    if(SP_FIELD_SPRITE && SP_FIELD_SPRITE.key === key) return SP_FIELD_SPRITE.cv;
+    var sw = Math.max(64, Math.min(1024, Math.round(W3))), sh = Math.max(2, Math.round(blen3 / 4));
+    var cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
+    var g = cv.getContext('2d');
+    var vg = g.createLinearGradient(0, 0, 0, sh);
+    vg.addColorStop(0, 'rgba(255,247,208,0.600)');
+    vg.addColorStop(0.12, 'rgba(236,246,255,0.452)');
+    vg.addColorStop(0.25, 'rgba(198,238,255,0.330)');
+    vg.addColorStop(0.38, 'rgba(198,238,255,0.232)');
+    vg.addColorStop(0.50, 'rgba(198,238,255,0.158)');
+    vg.addColorStop(0.62, 'rgba(198,238,255,0.102)');
+    vg.addColorStop(0.72, 'rgba(198,238,255,0.062)');
+    vg.addColorStop(0.82, 'rgba(198,238,255,0.032)');
+    vg.addColorStop(0.90, 'rgba(198,238,255,0.014)');
+    vg.addColorStop(0.96, 'rgba(198,238,255,0.004)');
+    vg.addColorStop(1, 'rgba(198,238,255,0)');
+    g.fillStyle = vg; g.fillRect(0, 0, sw, sh);
+    var hg = g.createLinearGradient(0, 0, sw, 0);
+    for(var fi = 0; fi <= 32; fi++){
+      var fu = fi / 32;
+      var prof = Math.exp(-Math.pow((fu - 0.50) / 0.150, 2))
+        + 0.46 * Math.exp(-Math.pow((fu - 0.295) / 0.150, 2))
+        + 0.46 * Math.exp(-Math.pow((fu - 0.705) / 0.150, 2))
+        + 0.20 * Math.exp(-Math.pow((fu - 0.50) / 0.520, 2));
+      hg.addColorStop(fu, 'rgba(0,0,0,' + Math.min(1, prof).toFixed(3) + ')');
+    }
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = hg; g.fillRect(0, 0, sw, sh);
+    var rampF = Math.min(0.9, Math.max(0.01, (0.24 * vh3) / blen3));
+    var rg = g.createLinearGradient(0, 0, 0, sh);
+    rg.addColorStop(0, 'rgba(0,0,0,0)');
+    rg.addColorStop(rampF, 'rgba(0,0,0,1)');
+    rg.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = rg; g.fillRect(0, 0, sw, sh);
+    g.globalCompositeOperation = 'source-over';
+    SP_FIELD_SPRITE = { key: key, cv: cv };
     return cv;
   }
   /* — WINDOW MODE (Nov 17, 2026, mobile only — WIN is false on PC and
@@ -7312,7 +7570,18 @@ runners['sea-canvas'] = function(canvas, ctx, state){
        surface line itself starts flush at 0%.) */
     var beamsHtml = '';
     var vwM = window.innerWidth || 390;
-    var beamFxM = [0.15, 0.32, 0.48, 0.67, 0.83, 0.99];
+    /* DEC 6, 2026 — ONE SUN, ONE DOOR, mobile edition (his word:
+       the mobile rays get the same single-source realism as PC):
+       the seats below are the CSS classes' left edges — b3 is now
+       the thick central entry (41%, 196 px, the brightest melt
+       gradient), b2/b4 are its shoulders, b1/b5/b6 fade into
+       small scattered spots toward the edges, and the surface
+       washes re-centred on 50%. The sealed geometry is unchanged:
+       ~16° diagonal lean, seats still span the top flush 0% ->
+       past 100% at the surface line, clones still tile to the
+       right, and every gradient still melts to transparent at
+       the 450 m mark. */
+    var beamFxM = [0.15, 0.32, 0.41, 0.67, 0.80, 0.99];
     for(var biM = 0; biM < 6; biM++){
       beamsHtml += '<div class="raybeam b' + (biM + 1) + '"></div>';
       for(var bjM = 1; bjM <= 8; bjM++){
@@ -7431,6 +7700,26 @@ runners['sea-canvas'] = function(canvas, ctx, state){
     var cBot3 = Math.min(H, -rect.top * kTileH + vhH + 8 * s.dpr);
     if(cTop3 < vhH * 1.35 + off3) cBot3 = Math.min(H, Math.max(cBot3, off3 + vhH * 1.30)); /* the rays paint past the fold near the surface */
     if(state.lakeK > 0.003){ cTop3 = Math.max(0, cTop3 - vhH * 0.3); cBot3 = Math.min(H, cBot3 + vhH * 0.3); }
+    /* DEC 6, 2026 — SCROLL OVERSCAN (his report: scrolling the
+       Sea lags and flashes BLACK bands at the screen's top and
+       bottom edges, PC and phone): the mechanism is the paint
+       window itself. The canvas only ever holds paint inside
+       the window it cleared last frame; a fast scroll reveals
+       strips that have never been in any window — never painted
+       at all — and until their first paint lands they show the
+       page's own near-black plum (#150d20) straight through the
+       transparent canvas: a black band at whichever edge the
+       scroll is heading into, worst exactly when frames run
+       long. On PC the cure is to paint PAST the fold: the clear
+       window (here) and the paint window (visTop3/visBot3,
+       below) grow by 0.6 of a viewport height on both sides, so
+       the water a scroll is about to reveal is already painted
+       before it arrives. Same paints, same pixels in the
+       visible window — a larger region of the same picture.
+       PC only: WIN (mobile) bitmaps are exactly one screenful
+       and cannot hold overscan; mobile's side of the diagnosis
+       is in the Dec 6 report. */
+    if(!WIN){ var osM3 = vhH * 0.6; cTop3 = Math.max(0, cTop3 - osM3); cBot3 = Math.min(H, cBot3 + osM3); }
     if(WIN){
       /* WINDOW MODE: the bitmap IS the window — clear it whole under
          an identity transform, then shift the pen into page space.
@@ -7566,6 +7855,7 @@ runners['sea-canvas'] = function(canvas, ctx, state){
     var PH3 = WIN ? Math.round(rect.height * kTile3) : H;
     var visTop3 = Math.max(0, -rect.top * kTile3 - 8 * s.dpr);
     var visBot3 = Math.min(WIN ? PH3 : H, -rect.top * kTile3 + (window.innerHeight || 800) * kTile3 + 8 * s.dpr);
+    if(!WIN){ var osV3 = (window.innerHeight || 800) * kTile3 * 0.6; visTop3 = Math.max(0, visTop3 - osV3); visBot3 = Math.min(H, visBot3 + osV3); } /* Dec 6, 2026: the paint-side half of the overscan (see the cTop3 note above) — gradient fill and streak bounds ride these two vars; every other consumer is WIN-gated */
     var seaAlpha3 = (1 - state.lakeK) * (1 - state.riverK);
     if(!WIN && seaAlpha3 > 0.003 && visBot3 > visTop3){
       if(!state._grad3 || state._gradKey3 !== H + '|' + kTile3){
@@ -7625,20 +7915,50 @@ runners['sea-canvas'] = function(canvas, ctx, state){
         if(cBot3 > cTop3){ ctx.beginPath(); ctx.rect(0, cTop3, W, cBot3 - cTop3); ctx.clip(); }
         ctx.translate(0, off3);
         ctx.globalAlpha = seaAlpha3;
-        var pool3 = ctx.createLinearGradient(0, 0, 0, vh3 * 0.16);
-        pool3.addColorStop(0, 'rgba(230,250,255,0.20)'); pool3.addColorStop(1, 'rgba(230,250,255,0)');
-        ctx.fillStyle = pool3; ctx.fillRect(0, 0, W, vh3 * 0.16);
-        var wash3 = ctx.createRadialGradient(W * 0.30, -vh3 * 0.12, 0, W * 0.30, -vh3 * 0.12, W * 0.62);
-        wash3.addColorStop(0, 'rgba(196,242,255,0.30)'); wash3.addColorStop(1, 'rgba(196,242,255,0)');
-        ctx.fillStyle = wash3; ctx.fillRect(0, 0, W, vh3 * 0.62);
-        var wash3b = ctx.createRadialGradient(W * 0.78, -vh3 * 0.10, 0, W * 0.78, -vh3 * 0.10, W * 0.5);
-        wash3b.addColorStop(0, 'rgba(255,242,196,0.20)'); wash3b.addColorStop(1, 'rgba(255,242,196,0)');
-        ctx.fillStyle = wash3b; ctx.fillRect(0, 0, W, vh3 * 0.55);
-        var beams3 = [
-          { fx: 0.04, w: 120, dur: 9.0, ph: 0.0 }, { fx: 0.19, w: 52, dur: 6.5, ph: -2.0 },
-          { fx: 0.33, w: 170, dur: 11.0, ph: -5.0 }, { fx: 0.55, w: 64, dur: 7.5, ph: -1.0 },
-          { fx: 0.70, w: 140, dur: 10.0, ph: -4.0 }, { fx: 0.86, w: 48, dur: 6.0, ph: -3.0 }
-        ];
+        /* NOV 30, 2026 — the pool/wash gradients were rebuilt from
+           scratch every frame; they depend only on the viewport's
+           size, so they are cached against it (same stops, same
+           fills, same picture — fewer allocations riding the
+           scroll path). */
+        var lwKey3 = W + '|' + Math.round(vh3);
+        if(!state._lwG3 || state._lwG3.key !== lwKey3){
+          var poolG3 = ctx.createLinearGradient(0, 0, 0, vh3 * 0.16);
+          poolG3.addColorStop(0, 'rgba(230,250,255,0.20)'); poolG3.addColorStop(1, 'rgba(230,250,255,0)');
+          var washG3 = ctx.createRadialGradient(W * 0.50, -vh3 * 0.12, 0, W * 0.50, -vh3 * 0.12, W * 0.66);
+          washG3.addColorStop(0, 'rgba(196,242,255,0.30)'); washG3.addColorStop(1, 'rgba(196,242,255,0)');
+          var washbG3 = ctx.createRadialGradient(W * 0.50, -vh3 * 0.10, 0, W * 0.50, -vh3 * 0.10, W * 0.44);
+          washbG3.addColorStop(0, 'rgba(255,242,196,0.20)'); washbG3.addColorStop(1, 'rgba(255,242,196,0)');
+          state._lwG3 = { key: lwKey3, pool: poolG3, wash: washG3, washb: washbG3 };
+        }
+        ctx.fillStyle = state._lwG3.pool; ctx.fillRect(0, 0, W, vh3 * 0.16);
+        ctx.fillStyle = state._lwG3.wash; ctx.fillRect(0, 0, W, vh3 * 0.62);
+        ctx.fillStyle = state._lwG3.washb; ctx.fillRect(0, 0, W, vh3 * 0.55);
+        /* DEC 7, 2026 — LIKE THE MOBILE ONE (his word, reviewing
+           the Dec 6 bench screenshots: the PC sun "looks not the
+           best" — "make the pc sun rays like the mobile one, thick
+           centered, and than just gradients or fades out across
+           the screen"): the thirteen discrete shafts are GONE.
+           Where the Dec 6 build still gave every beam its own
+           seat, width and alpha — and the PC canvas read them as
+           stripes, separate searchlights with hard identities —
+           the light is now a single gradient field, the shape the
+           phone build gets from its blurred door beam plus its
+           centred surface-light washes: one thick centred mass of
+           sun, then nothing but gradients, fading out across the
+           whole width of the screen toward both edges. The
+           profile lives inside the field sprite (spSunFieldSprite,
+           beside spBeamSprite above): a strong central door, soft
+           shoulders, a low base glow reaching the edges, sampled
+           smooth so no column of the field keeps an edge of its
+           own. The ambient washes above already sit on the same
+           centre (Dec 6), the streaks below are untouched, the
+           sprite carries the beams' own vertical melt, and the
+           450 m law is untouched — the light still spends itself
+           to exactly zero at rayReach3. PC canvas only (!WIN);
+           the mobile rays are the approved reference now and are
+           not touched by this change. (The Nov 30 denser field
+           and the Dec 6 one-door beam table it superseded are
+           preserved in index-before-dec7-pcrays.html.) */
         var wScale3 = Math.max(0.45, Math.min(1.15, (W / kTile3) / 1200));
         /* NOV 18, 2026 — THE SCROLL-STEADY CLOCK (his word: the rays
            glitch "a little" while scrolling on PC): while the page
@@ -7652,36 +7972,49 @@ runners['sea-canvas'] = function(canvas, ctx, state){
         if(t >= state._rayHold3) state._rayT3 += Math.min(0.05, Math.max(0, t - state._rayLast3));
         state._rayLast3 = t;
         var rayT3 = state._rayT3;
-        beams3.forEach(function(bm, bi3){
-          var shim = 0.5 + 0.5 * Math.sin((rayT3 / bm.dur) * Math.PI * 2 + bm.ph);
-          var bAlpha = 0.38 + 0.47 * shim;
-          var bw3 = bm.w * wScale3 * kTile3, bx3 = bm.fx * W, btop3 = -vh3 * 0.24;
-          var lean3 = (15 + 2.5 * shim) * Math.PI / 180;
-          /* the beam's tip lands on the 450 m mark: its length is
-             the vertical span from its anchor to rayReach3, taken
-             along the lean (never shorter than the old surface
-             beam, for the first screenful's sake) */
-          var blen3 = Math.max(vh3 * 1.28, (rayReach3 - off3 - btop3) / Math.cos(lean3));
-          /* the beam's face is its pre-rendered sprite now (soft
-             sides, same melt); bAlpha rides on globalAlpha, exactly
-             as it used to ride inside the gradient stops */
-          var spr3 = (bw3 > 1 && blen3 > 10) ? spBeamSprite(bi3, bw3, blen3) : null;
-          /* a ~16° lean over a 10,000 px reach drifts ~2,900 CSS px
-             sideways — wider than the page — so each beam is drawn
-             tiled across page widths: the surface is sunlit
-             everywhere, and the stroke crossing the screen at any
-             depth is the same beam, one period over. Anchors and
-             gradients stay fixed in page space, so the 450 m melt
-             is a pure function of depth at every point. */
-          var kMax3 = Math.ceil(3154 / (W / kTile3)) + 1;
-          for(var kb3 = -kMax3; kb3 <= kMax3; kb3++){
+        /* DEC 7, 2026 — the field paints as ONE sprite now (see
+           spSunFieldSprite): the whole width in a single stamp, its
+           brightness already the mobile-shaped profile — thick at
+           the centre, gradients fading out across the screen — so
+           there are no per-beam identities left to stripe. It rides
+           the same machinery the beams did: same anchor above the
+           surface, same ~16° lean breathing ±0.4°, same tile cull
+           (a full-width sprite tiles by whole page widths; the
+           cull below is the beams' own math with bw3 = W), same
+           'screen' blend, and its foot still lands on rayReach3,
+           so the melt still spends itself to exactly zero at
+           450 m. The field breathes on the old central shaft's
+           shimmer clock (dur 10.8, ph −3.3) via the scroll-steady
+           rayT3, so the light still rides a scroll as one solid
+           piece of page. */
+        var shimF3 = 0.5 + 0.5 * Math.sin((rayT3 / 10.8) * Math.PI * 2 - 3.3);
+        var fAlpha3 = 0.64 + 0.24 * shimF3;
+        var lean3 = (16 + 0.8 * shimF3) * Math.PI / 180;
+        var btop3 = -vh3 * 0.24;
+        var blen3 = Math.max(vh3 * 1.28, (rayReach3 - off3 - btop3) / Math.cos(lean3));
+        var fld3 = (W > 1 && blen3 > 10) ? spSunFieldSprite(W, blen3, vh3) : null;
+        var bx3 = W / 2, bw3 = W;
+        var kMax3 = Math.ceil(3154 / (W / kTile3)) + 1;
+        var kbLo3 = -kMax3, kbHi3 = kMax3;
+        if(cBot3 > cTop3){
+          var tan3 = Math.tan(lean3);
+          var wLo3 = Math.max(btop3, cTop3 - off3), wHi3 = Math.min(btop3 + blen3 * Math.cos(lean3), cBot3 - off3);
+          if(wHi3 > wLo3){
+            var xA3 = bx3 - tan3 * (wLo3 - btop3), xB3 = bx3 - tan3 * (wHi3 - btop3);
+            kbLo3 = Math.max(-kMax3, Math.ceil((-bw3 / 2 - xA3) / W) - 1);
+            kbHi3 = Math.min(kMax3, Math.floor((W + bw3 / 2 - xB3) / W) + 1);
+          }
+        }
+        if(fld3){
+          for(var kb3 = kbLo3; kb3 <= kbHi3; kb3++){
             ctx.save();
             ctx.translate(bx3 + kb3 * W, btop3); ctx.rotate(lean3);
-            ctx.globalCompositeOperation = 'screen'; /* the demo blends its beams on screen mode */
-            if(spr3){ ctx.globalAlpha = seaAlpha3 * bAlpha; ctx.drawImage(spr3, -bw3 / 2, 0, bw3, blen3); }
+            ctx.globalCompositeOperation = 'screen'; /* the demo blends its light on screen mode */
+            ctx.globalAlpha = seaAlpha3 * fAlpha3;
+            ctx.drawImage(fld3, -bw3 / 2, 0, bw3, blen3);
             ctx.restore();
           }
-        });
+        }
         /* faint diagonal streaks — the far edge of the same light,
            their alpha spent segment by segment as they deepen */
         ctx.lineWidth = Math.max(1, 1.4 * s.dpr);
@@ -7694,16 +8027,22 @@ runners['sea-canvas'] = function(canvas, ctx, state){
         var streakStepY3 = 46 * s.dpr;
         var syLo3 = Math.max(0, Math.floor((visTop3 - off3 - streakStepY3) / streakStepY3) * streakStepY3);
         var syHi3 = Math.min(streakReach3, visBot3 - off3 + streakStepY3);
-        for(var sx3 = -W * 0.1 - streakStep3 + streakOff3; sx3 < W * 1.1; sx3 += streakStep3){
-          for(var sy3 = syLo3; sy3 < syHi3; sy3 += streakStepY3){
-            var sa3 = 0.05 * Math.pow(1 - sy3 / streakReach3, 2);
-            if(sa3 <= 0.004) continue;
-            ctx.strokeStyle = 'rgba(178,232,250,' + sa3.toFixed(3) + ')';
-            ctx.beginPath();
+        /* NOV 30, 2026 — the streaks were stroked dash by dash (a
+           beginPath/stroke pair per dash — a couple of hundred
+           canvas calls a frame near the surface, riding the scroll
+           path). A row's dashes all share one alpha, so each row
+           is now ONE path with ONE stroke: same dashes, same
+           seats, same alphas — a fraction of the calls. */
+        for(var sy3 = syLo3; sy3 < syHi3; sy3 += streakStepY3){
+          var sa3 = 0.05 * Math.pow(1 - sy3 / streakReach3, 2);
+          if(sa3 <= 0.004) continue;
+          ctx.strokeStyle = 'rgba(178,232,250,' + sa3.toFixed(3) + ')';
+          ctx.beginPath();
+          for(var sx3 = -W * 0.1 - streakStep3 + streakOff3; sx3 < W * 1.1; sx3 += streakStep3){
             ctx.moveTo(sx3 + sy3 * 0.27, sy3);
             ctx.lineTo(sx3 + sy3 * 0.27 + 30 * s.dpr, sy3 + 40 * s.dpr);
-            ctx.stroke();
           }
+          ctx.stroke();
         }
         ctx.restore();
       }

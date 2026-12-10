@@ -476,6 +476,9 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
 }
 .post-head .who{line-height:1.25; flex:1 0 auto; min-width:0}
 .post-head .who b{font-size:17px}
+.post-head .who b.who-name{cursor:pointer; transition:color .18s, text-shadow .18s}
+.post-head .who b.who-name:hover{color:var(--yellow); text-shadow:0 0 14px rgba(240,183,63,.45); text-decoration:underline; text-decoration-color:rgba(240,183,63,.6); text-underline-offset:3px}
+.post-head .who b.who-name:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:3px}
 .post-head .who span{display:block; font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:.06em}
 .post-share{margin-left:auto; color:var(--muted); font-size:18px; background:none; border:none}
 .post-share:hover{color:var(--gold)}
@@ -724,6 +727,10 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
    order breaks the z-1 tie: trench first, plankton canvas after. */
 #sea-trench{position:absolute; inset:0; z-index:1; background:#000; opacity:0; pointer-events:none; transition:opacity .25s ease}
 #sea-plankton-canvas{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none}
+/* DEC 9, 2026 — the manta's own canvas: it changes floors per pass
+   (z-index 1 = behind the post boxes, 3 = in front of them; the
+   sea-inner content rides at z 2), set from the sea runner. */
+#sea-manta-canvas{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none}
 /* MOBILE WINDOW MODE (Nov 17, 2026 — his word: "keep pc design while
    optimizing for phones with whatever is necessary"): on phones the
    Sea's water leaves the page-tall layout entirely. The two canvases
@@ -735,6 +742,7 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
 html.bw-mob #sea-canvas{position:fixed; top:0; left:0; width:100%; height:100%}
 html.bw-mob #sea-trench{position:fixed; top:0; left:0; width:100%; height:100%}
 html.bw-mob #sea-plankton-canvas{position:fixed; top:0; left:0; width:100%; height:100%}
+html.bw-mob #sea-manta-canvas{position:fixed; top:0; left:0; width:100%; height:100%}
 /* WINDOW MODE v2 (Nov 17, 2026): the Sea-mode paint itself moves to
    the demo's layer types. The gradient column becomes a page-tall
    CSS background (the demo's body background, verbatim stops — here
@@ -862,6 +870,8 @@ html.bw-mob.bw-seaview .depth-gauge{
 .cmt{background:rgba(13,7,22,.45); border:1px solid rgba(184,166,217,.18); border-radius:10px; padding:9px 13px}
 .cmt-head{display:flex; align-items:baseline; gap:8px}
 .cmt-head b{font-size:14.5px}
+.cmt-head b.cmt-name{cursor:pointer; transition:color .18s}
+.cmt-head b.cmt-name:hover{color:var(--yellow); text-decoration:underline; text-decoration-color:rgba(240,183,63,.6); text-underline-offset:3px}
 .cmt-head span{font-family:var(--mono); font-size:11px; color:var(--muted)}
 .cmt-head .cmt-del{margin-left:auto; background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px}
 .cmt-head .cmt-del:hover{color:var(--gold)}
@@ -1358,6 +1368,44 @@ body.wave-on .mrail{opacity:0; pointer-events:none}
 .auth-btn.gold{background:var(--gold); color:var(--ink); border-color:var(--gold); font-weight:600}
 .auth-btn.gold:hover{background:var(--yellow)}
 .modal-note{font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:.05em; margin-top:8px}
+/* ============ DELETE POST CONFIRM (Dec 9, his call: no more one-tap deletes — the window glows gold) ============ */
+#post-del-modal .modal-card{
+  width:min(400px,94vw); background:var(--panel); border-color:var(--gold);
+  box-shadow:0 0 0 1px rgba(240,183,63,.55), 0 0 34px rgba(240,183,63,.55), 0 0 90px rgba(255,209,102,.28), 0 30px 70px rgba(0,0,0,.65);
+}
+#post-del-modal .del-preview{
+  color:var(--cream); font-size:15.5px; line-height:1.45; max-height:118px; overflow:hidden;
+  overflow-wrap:anywhere; margin:-6px 0 20px;
+}
+.del-row{display:flex; gap:10px}
+.del-row .auth-btn{margin-bottom:0; flex:1}
+.del-btn-danger{border-color:rgba(255,122,122,.65); color:#ffb3b3}
+.del-btn-danger:hover{border-color:#ff7a7a; background:rgba(255,122,122,.14)}
+
+/* ============ POST-LANDING HEARTH RIPPLE (Dec 9, 2026, his order: "make that
+   gold ripple hearthy and badass") ============
+   When a post lands in the Sea, a hearth-gold ripple sweeps the
+   whole screen: two gold rings bloom out of the centre across the
+   full diagonal and a warm wash breathes under them. Pure
+   transform/opacity on one small fixed overlay — compositor work
+   only; nothing rides the scroll path, no tall filtered layers,
+   so the Dec 6/7 scroll fixes never feel it. Fired from
+   afterPost, the one door every landed post walks through. */
+#bw-post-ripple{position:fixed; inset:0; z-index:90; pointer-events:none; overflow:hidden; visibility:hidden}
+#bw-post-ripple.go{visibility:visible}
+#bw-post-ripple .bw-ripple-wash{position:absolute; inset:0; opacity:0;
+  background:radial-gradient(circle at 50% 50%, rgba(255,209,102,.20) 0%, rgba(240,183,63,.10) 34%, rgba(240,183,63,0) 68%)}
+#bw-post-ripple.go .bw-ripple-wash{animation:bwRippleWash 1.5s ease-out both}
+#bw-post-ripple .bw-ripple-ring{position:absolute; left:50%; top:50%; width:22vmax; height:22vmax;
+  border-radius:50%; border:2px solid rgba(255,209,102,.85);
+  box-shadow:0 0 24px rgba(240,183,63,.45), inset 0 0 24px rgba(240,183,63,.30);
+  transform:translate(-50%,-50%) scale(.12); opacity:0}
+#bw-post-ripple.go .bw-ripple-ring{animation:bwRippleRing 1.5s cubic-bezier(.22,.61,.36,1) both}
+#bw-post-ripple.go .bw-ripple-ring.r2{animation-delay:.18s}
+@keyframes bwRippleRing{0%{transform:translate(-50%,-50%) scale(.12); opacity:0}
+  12%{opacity:.95}
+  100%{transform:translate(-50%,-50%) scale(3.4); opacity:0}}
+@keyframes bwRippleWash{0%{opacity:0} 18%{opacity:1} 100%{opacity:0}}
 
 /* ============ HUB TABS (Discussion · Media · Files · Members · About) ============ */
 .hub-tabs{
@@ -1388,6 +1436,20 @@ body.wave-on .mrail{opacity:0; pointer-events:none}
   #hub-feed.lanes-3{column-count:3; column-gap:22px}
   #hub-feed.lanes-3 .post-card{break-inside:avoid; -webkit-column-break-inside:avoid}
   #hub-feed.lanes-3 .bw-retry-note{break-inside:avoid}
+  /* Dec 9, 2026 (his order): the pour gains the FIVE-row view on PC —
+     five columns of posts for finding and scrolling through tons of
+     them. PC only, like every lane count: this whole block is
+     min-width:761px, and the phone keeps its single row — its lane
+     row never renders and no lane class applies there. */
+  #hub-feed.lanes-5{column-count:5; column-gap:18px}
+  #hub-feed.lanes-5 .post-card{break-inside:avoid; -webkit-column-break-inside:avoid}
+  #hub-feed.lanes-5 .bw-retry-note{break-inside:avoid}
+  /* in a five-wide column the name block must give: the Sea's
+     flex:1 0 auto (the Nov 2 no-squeeze fix) would push the
+     posted-in line outside the card here, so in lanes-5 only it
+     may shrink and wrap — whole words, inside the box. */
+  #hub-feed.lanes-5 .post-head{gap:8px}
+  #hub-feed.lanes-5 .post-head .who{flex:1 1 auto}
 }
 .hub-panel{display:none}
 .hub-panel.active{display:block; animation:viewFadeIn .45s ease both}
@@ -2260,6 +2322,7 @@ html.kint-lock{overflow:hidden !important}
   <canvas id="sea-canvas" aria-hidden="true"></canvas>
   <div id="sea-trench" aria-hidden="true"></div>
   <canvas id="sea-plankton-canvas" aria-hidden="true"></canvas>
+  <canvas id="sea-manta-canvas" aria-hidden="true"></canvas>
   <div class="depth-gauge" id="depth-gauge" aria-hidden="true">
     <span class="dg-label">THE SEA</span>
     <div class="dg-track"><div class="dg-fill" id="dg-fill"></div><div class="dg-dot" id="dg-dot"></div></div>
@@ -2529,7 +2592,7 @@ html.kint-lock{overflow:hidden !important}
         <div class="composer-actions"><span class="composer-note">Open to read — join or log in to post</span><button class="post-btn" id="hub-post-btn">Post</button></div>
       </div>
     </div>
-    <div class="hub-lane-row"><button class="chip" id="hub-lane-toggle" type="button" aria-pressed="false" title="Pour the Hub into one, two or three lanes — tap to cycle — wide screens only">1 LANE</button></div>
+    <div class="hub-lane-row"><button class="chip" id="hub-lane-toggle" type="button" aria-pressed="false" title="Pour the Hub into one, two, three or five lanes — tap to cycle — wide screens only">1 LANE</button></div>
     <div id="hub-feed"></div>
     <p class="feed-empty" id="hub-empty">No posts yet — yours will be the first thing on the porch.</p>
     </div><!-- /hubpanel-discussion -->
@@ -2803,6 +2866,23 @@ html.kint-lock{overflow:hidden !important}
   </div>
 </div>
 
+
+<!-- ================= DELETE POST CONFIRM (Dec 9, his call) ================= -->
+<div class="modal-backdrop" id="post-del-modal" hidden>
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="post-del-title">
+    <button class="modal-x" id="post-del-x" aria-label="Cancel — keep the post">✕</button>
+    <h3 id="post-del-title">Delete this post?</h3>
+    <p class="modal-sub">This takes it off the Sea for good — there is no undo.</p>
+    <p class="del-preview" id="post-del-preview"></p>
+    <div class="del-row">
+      <button class="auth-btn" id="post-del-cancel" type="button">Cancel</button>
+      <button class="auth-btn del-btn-danger" id="post-del-yes" type="button">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= POST-LANDING HEARTH RIPPLE (Dec 9, 2026) ================= -->
+<div id="bw-post-ripple" aria-hidden="true"><div class="bw-ripple-wash"></div><div class="bw-ripple-ring"></div><div class="bw-ripple-ring r2"></div></div>
 
 <!-- ================= WATERS GUIDE (build 98) ================= -->
 <div class="modal-backdrop" id="sea-help-modal" hidden>
@@ -3184,20 +3264,57 @@ function fmtWhen(ts){
   var d = new Date(ts);
   return d.toLocaleDateString(undefined,{month:'short', day:'numeric'}) + ' · ' + d.toLocaleTimeString(undefined,{hour:'numeric', minute:'2-digit'});
 }
+/* ---------- DELETE POST CONFIRM (Dec 9, his call) ----------
+   The ✕ on a post no longer deletes on the spot. It opens the
+   gold-glowing confirm window; only the window's Delete button
+   runs the removal (local list + the notebook row, unchanged).
+   Cancel, the window's ✕, a tap on the backdrop, or Escape all
+   close it with nothing deleted. */
+var bwDelPending = null;
+function bwAskDeletePost(post, idx){
+  var m = document.getElementById('post-del-modal'); if(!m) return;
+  bwDelPending = { post: post, idx: idx };
+  var pv = document.getElementById('post-del-preview');
+  if(pv) pv.textContent = (post && post.text) ? post.text : '(a post with no words — media only)';
+  m.hidden = false;
+}
+function bwCloseDelModal(){
+  var m = document.getElementById('post-del-modal'); if(m) m.hidden = true;
+  bwDelPending = null;
+}
+(function bwWireDelModal(){
+  var m = document.getElementById('post-del-modal'); if(!m) return;
+  document.getElementById('post-del-cancel').addEventListener('click', bwCloseDelModal);
+  document.getElementById('post-del-x').addEventListener('click', bwCloseDelModal);
+  m.addEventListener('click', function(e){ if(e.target === m) bwCloseDelModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !m.hidden) bwCloseDelModal(); });
+  document.getElementById('post-del-yes').addEventListener('click', function(){
+    var p = bwDelPending; bwCloseDelModal(); if(!p) return;
+    var posts = loadPosts(); posts.splice(p.idx, 1); savePosts(posts); renderPosts();
+    if(window.__bwDeletePost) window.__bwDeletePost(p.post);
+    toast('Post removed.');
+  });
+})();
 function buildPostCard(post, idx){
   var card = document.createElement('article'); card.className = 'post-card';
   var head = document.createElement('div'); head.className = 'post-head';
   var av = document.createElement('div'); av.className = 'avatar'; av.textContent = (post.author || 'bwyoungbo').charAt(0).toUpperCase();
   var who = document.createElement('div'); who.className = 'who';
   var b = document.createElement('b'); b.textContent = post.author || 'bwyoungbo';
+  /* his call, Dec 9 22:45: a name over a post is a door to that
+     member's own page of posts — the same door the Members wall
+     and the search menu already use (bwOpenUserPosts). The name
+     itself stays plain solid text (the name shield stands); only
+     the click, cursor and a soft gold hover were added. */
+  b.className = 'who-name';
+  b.title = 'See every post by ' + b.textContent;
+  b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0');
+  b.addEventListener('click', function(){ if(window.bwOpenUserPosts) bwOpenUserPosts(b.textContent); });
+  b.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); b.click(); } });
   var s = document.createElement('span'); s.textContent = 'posted in BW Hub · ' + fmtWhen(post.ts);
   who.appendChild(b); who.appendChild(s);
   var del = document.createElement('button'); del.className = 'post-del'; del.title = 'Remove post'; del.textContent = '✕';
-  del.addEventListener('click', function(){
-    var posts = loadPosts(); posts.splice(idx, 1); savePosts(posts); renderPosts();
-    if(window.__bwDeletePost) window.__bwDeletePost(post);
-    toast('Post removed.');
-  });
+  del.addEventListener('click', function(){ bwAskDeletePost(post, idx); });
   head.appendChild(av); head.appendChild(who); head.appendChild(del);
   var body = document.createElement('p'); body.className = 'post-body'; body.textContent = post.text;
   var rx = document.createElement('div'); rx.className = 'reactions';
@@ -3998,6 +4115,17 @@ function bwUploadFile(file, comp, cb){
   xhr.onerror = function(){ hide(); cb(null); };
   xhr.send(fd);
 }
+/* DEC 9, 2026 — the hearth ripple (his order): fired from
+   afterPost below, the one door every landed post walks through,
+   so a post landing from either composer sweeps the whole Sea
+   screen in hearth gold. The overlay's CSS does the rest. */
+var bwRippleTimer = null;
+function bwPostRipple(){
+  var r = document.getElementById('bw-post-ripple'); if(!r) return;
+  r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
+  if(bwRippleTimer) clearTimeout(bwRippleTimer);
+  bwRippleTimer = setTimeout(function(){ r.classList.remove('go'); }, 2000);
+}
 function liveMakePost(textareaId){
   var ta = document.getElementById(textareaId);
   var text = (ta.value || '').trim();
@@ -4027,6 +4155,7 @@ function liveMakePost(textareaId){
       if(fileEl && fileEl.__bwClearStage) fileEl.__bwClearStage();
       var nm = comp ? comp.querySelector('.media-name') : null; if(nm) nm.textContent = '';
       bwFetchPosts();
+      bwPostRipple();
       /* honesty (same Nov 13 hotfix): if the view the poster is standing
          in filters this post out — a different lake, a river it does not
          flow through, the saved shelf — say where it actually landed
@@ -5079,6 +5208,11 @@ function bwDecorate(){
           var cd = document.createElement('div'); cd.className = 'cmt';
           var ch = document.createElement('div'); ch.className = 'cmt-head';
           var cb = document.createElement('b'); cb.textContent = c.author_name || 'member';
+          /* Dec 9 22:45: comment names are doors too — same
+             bwOpenUserPosts page the post names open */
+          cb.className = 'cmt-name';
+          cb.title = 'See every post by ' + cb.textContent;
+          cb.addEventListener('click', function(){ if(window.bwOpenUserPosts) bwOpenUserPosts(c.author_name || 'member'); });
           var cs = document.createElement('span'); cs.textContent = fmtWhen(new Date(c.created_at).getTime());
           ch.appendChild(cb); ch.appendChild(cs);
           if(BW.user && c.author === BW.user.id){
@@ -6324,7 +6458,11 @@ document.querySelectorAll('.hub-tab-btn').forEach(function(btn){
 /* ---------- HUB LANE TOGGLE (Build 111 fold-in, PC only;
    Nov 14 fix, his catch: the pour is a CYCLE now — 1 → 2 → 3 → 1 —
    and the label always names the lane count you are standing in.
-   A stored '2' or '3' from the earlier days lands on that count.) ---------- */
+   A stored '2' or '3' from the earlier days lands on that count.
+   Dec 9, 2026, his order: the cycle gains the FIVE-row view —
+   1 → 2 → 3 → 5 → 1 — PC only; the phone's Hub stays one row
+   (the toggle row never renders there and no lane class applies
+   under 761px, so the phone layout is untouched by this change.) ---------- */
 (function(){
   var btn = document.getElementById('hub-lane-toggle');
   var feed = document.getElementById('hub-feed');
@@ -6332,15 +6470,16 @@ document.querySelectorAll('.hub-tab-btn').forEach(function(btn){
   function apply(n){
     feed.classList.toggle('lanes-2', n === 2);
     feed.classList.toggle('lanes-3', n === 3);
+    feed.classList.toggle('lanes-5', n === 5);
     btn.textContent = n + (n === 1 ? ' LANE' : ' LANES');
     btn.classList.toggle('active', n > 1);
     btn.setAttribute('aria-pressed', n > 1 ? 'true' : 'false');
   }
   var n = 1;
-  try{ var v = window.localStorage.getItem('bw-hub-lanes'); if(v === '2') n = 2; else if(v === '3') n = 3; }catch(e){}
+  try{ var v = window.localStorage.getItem('bw-hub-lanes'); if(v === '2') n = 2; else if(v === '3') n = 3; else if(v === '5') n = 5; }catch(e){}
   apply(n);
   btn.addEventListener('click', function(){
-    n = n >= 3 ? 1 : n + 1;
+    n = (n === 1) ? 2 : (n === 2) ? 3 : (n === 3) ? 5 : 1;
     apply(n);
     try{ window.localStorage.setItem('bw-hub-lanes', String(n)); }catch(e){}
   });
@@ -6369,9 +6508,9 @@ function fitCanvas(c){
      rebuilding the particle fields every frame — visible twitching.
      Now a resize only lands when the size truly moved (>3px). */
   var r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio||1, 2);
-  if(window.__bwMobilePerf && (c.id === 'sea-canvas' || c.id === 'sea-plankton-canvas')) dpr = Math.min(dpr, 1.25);
+  if(window.__bwMobilePerf && (c.id === 'sea-canvas' || c.id === 'sea-plankton-canvas' || c.id === 'sea-manta-canvas')) dpr = Math.min(dpr, 1.25);
   else if(window.__bwMobilePerf && c.id === 'car-canvas') dpr = Math.min(dpr, 1.5);
-  if(c.id === 'sea-canvas' || c.id === 'sea-plankton-canvas'){
+  if(c.id === 'sea-canvas' || c.id === 'sea-plankton-canvas' || c.id === 'sea-manta-canvas'){
     /* PERF PASS (Nov 17, his word: "the sea is still glitchy and
        lagging so just fix it"): a Sea grown thousands of CSS px
        tall at full ratio makes a bitmap taller than the GPU's
@@ -6404,6 +6543,14 @@ window.addEventListener('wheel', function(e){
   if(loginActive && e.deltaY < 0){
     carState.speed = Math.min(carState.speed + Math.min(-e.deltaY, 60)*0.012, 3.2);
     carState.lastWheel = performance.now();
+  }
+}, {passive:true});
+/* DEC 9, 2026 — the headlights' swivel: the last place a DESKTOP
+   pointer rested over the Login room, in client coords. Touch
+   never registers here (his spec: desktop pointer only). */
+window.addEventListener('pointermove', function(e){
+  if((e.pointerType === 'mouse' || e.pointerType === 'pen') && document.getElementById('view-login').classList.contains('active')){
+    carState.beamX = e.clientX; carState.beamY = e.clientY; carState.beamSeen = true;
   }
 }, {passive:true});
 /* Sea plankton-bloom clicks (shared): the Sea runner consumes fresh clicks. */
@@ -7106,6 +7253,41 @@ runners['car-canvas'] = function(canvas, ctx, state){
     ctx.fillStyle = 'rgba(255,209,102,.9)';
     var dashW = 46*DPR, gap = 64*DPR, off = (carState.dist*9*DPR) % (dashW+gap);
     for(var dx = -off; dx < W2; dx += dashW+gap){ ctx.fillRect(dx, roadY+8*DPR, dashW, 5*DPR); }
+    /* DEC 9, 2026 — HEADLIGHTS FOLLOW THE CURSOR (his idea): a
+       warm cone pours from the lamp and sweeps toward the
+       visitor's pointer, eased so it swings like a lamp on a
+       swivel, clamped so it always throws forward of the car.
+       Until a desktop pointer moves over the room, the beam
+       rests straight ahead. The wheel-throttle above and the
+       cacti's crossing-glow are untouched. */
+    var lampS = DPR * Math.max(0.85, W2/1500);
+    var lampBob = Math.sin(now/90) * (0.6 + (carState.speed + (carState.mode==='zoom' ? 2.2 : 0)) * 0.9) * DPR;
+    var lampX = carX + 114 * lampS, lampY = roadY + 16*DPR + lampBob - 26 * lampS;
+    var beamTgt = -0.06;
+    if(carState.beamSeen){
+      beamTgt = Math.atan2((carState.beamY - rect.top) * DPR - lampY, (carState.beamX - rect.left) * DPR - lampX);
+      beamTgt = Math.max(-1.15, Math.min(0.85, beamTgt));
+    }
+    if(carState.beamAng === undefined) carState.beamAng = -0.06;
+    carState.beamAng += (beamTgt - carState.beamAng) * Math.min(1, dt * 7);
+    var ba2 = carState.beamAng, blen2 = 470 * DPR;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var bg2 = ctx.createLinearGradient(lampX, lampY, lampX + Math.cos(ba2) * blen2, lampY + Math.sin(ba2) * blen2);
+    bg2.addColorStop(0, 'rgba(255,214,110,0.34)');
+    bg2.addColorStop(0.55, 'rgba(255,196,92,0.13)');
+    bg2.addColorStop(1, 'rgba(255,196,92,0)');
+    ctx.fillStyle = bg2;
+    ctx.beginPath();
+    ctx.moveTo(lampX, lampY);
+    ctx.lineTo(lampX + Math.cos(ba2 - 0.145) * blen2, lampY + Math.sin(ba2 - 0.145) * blen2);
+    ctx.lineTo(lampX + Math.cos(ba2 + 0.145) * blen2, lampY + Math.sin(ba2 + 0.145) * blen2);
+    ctx.closePath(); ctx.fill();
+    var fg2 = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, 34 * DPR);
+    fg2.addColorStop(0, 'rgba(255,233,168,0.5)'); fg2.addColorStop(1, 'rgba(255,233,168,0)');
+    ctx.fillStyle = fg2;
+    ctx.beginPath(); ctx.arc(lampX, lampY, 34 * DPR, 0, 6.29); ctx.fill();
+    ctx.restore();
     /* the car */
     drawCar(carState.pos*W2, roadY+16*DPR, now);
     /* near cacti (faster) — drawn AFTER the car (his catch, Nov 7):
@@ -7179,6 +7361,12 @@ runners['sea-canvas'] = function(canvas, ctx, state){
   var pcv = document.getElementById('sea-plankton-canvas');
   var pctx = null;
   try{ pctx = pcv ? pcv.getContext('2d') : null; }catch(e){ pctx = null; }
+  /* DEC 9, 2026 — the manta's canvas rides the same fit/clear
+     machinery as the plankton canvas (same rect, same ratio, same
+     page coordinates); only its floor changes, pass by pass. */
+  var mcv = document.getElementById('sea-manta-canvas');
+  var mctx = null;
+  try{ mctx = mcv ? mcv.getContext('2d') : null; }catch(e){ mctx = null; }
   var pkCtx = ctx;
   function surfY(L, x, t, yRef){
     var th = tileHcur > 0 ? tileHcur : 1;
@@ -7637,6 +7825,7 @@ runners['sea-canvas'] = function(canvas, ctx, state){
       state._winKey = key;
       state._winS = fitCanvas(canvas);
       if(pctx) fitCanvas(pcv);
+      if(mctx) fitCanvas(mcv);
     }
     return state._winS;
   }
@@ -7673,6 +7862,7 @@ runners['sea-canvas'] = function(canvas, ctx, state){
     } else {
       s = fitCanvas(canvas);
       if(pctx) fitCanvas(pcv);
+      if(mctx) fitCanvas(mcv);
       rect = canvas.getBoundingClientRect();
     }
     var W = s.w, H = s.h;
@@ -7732,6 +7922,10 @@ runners['sea-canvas'] = function(canvas, ctx, state){
         pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.clearRect(0, 0, pcv.width, pcv.height);
         pctx.setTransform(1, 0, 0, 1, 0, tyW);
       }
+      if(mctx){
+        mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, mcv.width, mcv.height);
+        mctx.setTransform(1, 0, 0, 1, 0, tyW);
+      }
     } else if(state.riverK === undefined || state.riverK > 0.003 || cBot3 <= cTop3){
       ctx.clearRect(0, 0, W, H);
       if(pctx) pctx.clearRect(0, 0, pcv.width, pcv.height);
@@ -7740,6 +7934,10 @@ runners['sea-canvas'] = function(canvas, ctx, state){
       if(pctx){
         var pcTop3 = Math.min(cTop3, pcv.height), pcBot3 = Math.min(cBot3, pcv.height);
         if(pcBot3 > pcTop3) pctx.clearRect(0, pcTop3, pcv.width, pcBot3 - pcTop3);
+      }
+      if(mctx){
+        var mcTop3 = Math.min(cTop3, mcv.height), mcBot3 = Math.min(cBot3, mcv.height);
+        if(mcBot3 > mcTop3) mctx.clearRect(0, mcTop3, mcv.width, mcBot3 - mcTop3);
       }
     }
     /* FINAL FIXES — RIVER SIZE + SPEED (Nov 9, 04:31): one shared
@@ -7928,8 +8126,40 @@ runners['sea-canvas'] = function(canvas, ctx, state){
           washG3.addColorStop(0, 'rgba(196,242,255,0.30)'); washG3.addColorStop(1, 'rgba(196,242,255,0)');
           var washbG3 = ctx.createRadialGradient(W * 0.50, -vh3 * 0.10, 0, W * 0.50, -vh3 * 0.10, W * 0.44);
           washbG3.addColorStop(0, 'rgba(255,242,196,0.20)'); washbG3.addColorStop(1, 'rgba(255,242,196,0)');
-          state._lwG3 = { key: lwKey3, pool: poolG3, wash: washG3, washb: washbG3 };
+          /* DEC 9, 2026 — THE HEADER-LINE FEATHER (his report: a
+             hard line by the header where the light breaks): the
+             three fills below start at local y=0 already lit, so
+             their combined alpha switches on inside a single pixel
+             row (bench-measured: row-mean luminance 124.7 → 168.5,
+             a Δ≈44 step in one row, full width). The sun-field
+             sprite feathers its own head; this trio never did.
+             Cure: the same three fills are ALSO rasterised into a
+             thin strip 0.16 viewport heights tall, their tops faded
+             to zero by a destination-in ramp inside the strip, and
+             the strip is stamped just above the surface line each
+             frame — the light now ramps in across that band
+             instead of switching on. The fills at and below the
+             surface line are the original gradients in the original
+             rects, painted by the original code right below: every
+             pixel at/below y=0 renders exactly as before. The
+             sun-field sprite and all ray geometry are untouched
+             (rays FROZEN, his order). PC canvas only — this whole
+             block is !WIN; the mobile rays never pass through here. */
+          var feather3 = Math.max(2, Math.round(vh3 * 0.16));
+          var bandC3 = document.createElement('canvas');
+          bandC3.width = Math.max(1, Math.round(W)); bandC3.height = feather3;
+          var bctx3 = bandC3.getContext('2d');
+          bctx3.translate(0, feather3); /* strip-local y=0 sits on the surface line */
+          bctx3.fillStyle = poolG3; bctx3.fillRect(0, -feather3, W, feather3);
+          bctx3.fillStyle = washG3; bctx3.fillRect(0, -feather3, W, feather3);
+          bctx3.fillStyle = washbG3; bctx3.fillRect(0, -feather3, W, feather3);
+          bctx3.globalCompositeOperation = 'destination-in';
+          var fmask3 = bctx3.createLinearGradient(0, -feather3, 0, 0);
+          fmask3.addColorStop(0, 'rgba(0,0,0,0)'); fmask3.addColorStop(1, 'rgba(0,0,0,1)');
+          bctx3.fillStyle = fmask3; bctx3.fillRect(0, -feather3, W, feather3);
+          state._lwG3 = { key: lwKey3, pool: poolG3, wash: washG3, washb: washbG3, band: bandC3, feather: feather3 };
         }
+        ctx.drawImage(state._lwG3.band, 0, -state._lwG3.feather);
         ctx.fillStyle = state._lwG3.pool; ctx.fillRect(0, 0, W, vh3 * 0.16);
         ctx.fillStyle = state._lwG3.wash; ctx.fillRect(0, 0, W, vh3 * 0.62);
         ctx.fillStyle = state._lwG3.washb; ctx.fillRect(0, 0, W, vh3 * 0.55);
@@ -8408,6 +8638,130 @@ runners['sea-canvas'] = function(canvas, ctx, state){
         ctx.stroke();
       });
       ctx.restore(); ctx.globalAlpha = 1;
+    }
+    /* ============================================================
+       DEC 9, 2026 — THE MANTA (his creature project, first of the
+       depth bands): a giant oceanic manta ray, Mobula birostris,
+       cruising the sunlit 0–200 m band. Node-chain spine; wing
+       membranes driven by a travelling wave, shoulder to tip —
+       the phase lag is the 3D illusion. Black above, white below,
+       like the real animal. It cruises the whole width, left water
+       and right water alike, and takes its passes in turns: one
+       pass BEHIND the post boxes, the next IN FRONT — its canvas
+       changes floors (z 1 ↔ z 3) each time it turns around
+       off-screen. When its head runs into a dense patch of
+       plankton it does what mantas do in rich water: a slow
+       barrel roll, filter-feeding. Sea only — no mantas live in
+       a Lake or a River. A few polygons a frame; nothing here
+       rides the scroll path. */
+    if(mctx){
+      var M = state._manta;
+      if(!M){ M = state._manta = { x: -300, y: 0, dir: 1, phase: 0, pitch: 0, rollT0: -99, nextRoll: 24, front: false, lastT: t, init: false }; }
+      var dtM = Math.min(0.25, Math.max(0.001, t - M.lastT)); M.lastT = t;
+      var uM = kTile3, cssWM = W / uM;
+      if(!M.init){ M.y = off3 + (42 / SP_M_PER_PX) * uM; M.init = true; }
+      if(state.lakeK < 0.05 && state.riverK < 0.05){
+        M.x += M.dir * 26 * dtM * uM;
+        var depthTM = 44 + 30 * Math.sin(t * 0.045 + 1.7);
+        var yTM = off3 + (depthTM / SP_M_PER_PX) * uM;
+        var prevYM = M.y;
+        M.y += (yTM - M.y) * Math.min(1, dtM * 0.55);
+        var pitchTM = Math.max(-0.14, Math.min(0.14, ((M.y - prevYM) / Math.max(1, dtM * 26 * uM)) * M.dir));
+        M.pitch += (pitchTM - M.pitch) * Math.min(1, dtM * 3);
+        M.phase += dtM * 2.35;
+        if((M.dir > 0 && M.x > W + 330 * uM) || (M.dir < 0 && M.x < -330 * uM)){
+          M.dir *= -1; M.front = !M.front;
+          mcv.style.zIndex = M.front ? '3' : '1';
+        }
+        var mVisM;
+        if(WIN){ var myCssM = M.y / uM; mVisM = myCssM > visTopCssW - 360 && myCssM < visTopCssW + (window.innerHeight || 800) + 360; }
+        else mVisM = M.y > visTop3 - 320 * uM && M.y < visBot3 + 320 * uM;
+        var rollingM = (t - M.rollT0) < 2.6;
+        if(!rollingM && mVisM && t > M.nextRoll && SP && SP.dots){
+          var hxM = (M.x + M.dir * 82 * uM) / uM, hyM = M.y / uM, nearM = 0;
+          for(var diM = 0; diM < SP.dots.length; diM++){
+            var dM = SP.dots[diM]; if(dM.snow) continue;
+            var dxM = dM.fx * cssWM - hxM, dyM = dM.y - hyM;
+            if(dxM * dxM + dyM * dyM < 19600){ nearM++; if(nearM >= 4) break; }
+          }
+          if(nearM >= 4){ M.rollT0 = t; M.nextRoll = t + 16; rollingM = true; }
+        }
+        var rollM = rollingM ? ((t - M.rollT0) / 2.6) * Math.PI * 2 : 0;
+        var cosRM = Math.cos(rollM), sinRM = Math.sin(rollM);
+        var bellyM = rollingM ? (0.5 - 0.5 * cosRM) : 0;
+        if(mVisM){
+          var phM = M.phase;
+          var spM = [];
+          for(var siM = 0; siM < 5; siM++) spM.push({ x: 74 - siM * 36.5, y: Math.sin(phM - siM * 0.7) * siM * 1.9 });
+          function wingM(far){
+            var pts = [], bxM = spM[1].x, byM = spM[1].y;
+            for(var wj = 0; wj < 5; wj++){
+              var flapM = Math.sin(phM - wj * 0.62) * (3 + wj * 5.4);
+              pts.push({
+                x: bxM - wj * (far ? 14 : 17),
+                y: byM + (far ? (-wj * 17 * cosRM - flapM * 0.55) : (wj * 26 * cosRM + flapM))
+              });
+            }
+            return pts;
+          }
+          var fwM = wingM(true), nwM = wingM(false);
+          mctx.save();
+          mctx.translate(M.x, M.y);
+          mctx.rotate(M.pitch + 0.30 * sinRM);
+          mctx.scale(M.dir * uM, uM);
+          /* the whip tail trails first, under everything */
+          mctx.beginPath();
+          mctx.moveTo(-70, spM[4].y);
+          mctx.quadraticCurveTo(-120, spM[4].y + Math.sin(phM * 0.85) * 8, -174, spM[4].y + Math.sin(phM * 0.85 - 0.9) * 13);
+          mctx.strokeStyle = 'rgba(7,10,16,0.85)'; mctx.lineWidth = 2.4; mctx.lineCap = 'round'; mctx.stroke();
+          /* far wing, smaller and darker, behind the body */
+          mctx.beginPath();
+          mctx.moveTo(42, -5);
+          for(var fiM = 1; fiM < 5; fiM++) mctx.lineTo(fwM[fiM].x, fwM[fiM].y);
+          mctx.lineTo(-34, spM[2].y - 7); mctx.lineTo(6, spM[0].y - 9); mctx.closePath();
+          mctx.fillStyle = 'rgba(4,6,10,0.88)'; mctx.fill();
+          /* body + near wing, one silhouette */
+          var bellyLoM = Math.round(70 + (214 - 70) * bellyM), bellyHiM = Math.round(90 + (226 - 90) * bellyM);
+          var bgM = mctx.createLinearGradient(0, -16, 0, 42);
+          bgM.addColorStop(0, '#0a0f16'); bgM.addColorStop(0.45, '#0e1622');
+          bgM.addColorStop(0.78, 'rgb(' + Math.round(bellyLoM * 0.55) + ',' + Math.round(bellyLoM * 0.68) + ',' + Math.round(bellyLoM * 0.8) + ')');
+          bgM.addColorStop(1, 'rgb(' + bellyLoM + ',' + bellyHiM + ',' + Math.round(234 * (0.4 + 0.6 * Math.max(bellyM, 0.25))) + ')');
+          mctx.beginPath();
+          mctx.moveTo(86, -2);
+          mctx.quadraticCurveTo(58, -9, 44, -6);
+          for(var liM = 1; liM < 5; liM++) mctx.lineTo(nwM[liM].x + 8 - liM * 1.5, nwM[liM].y - 5);
+          for(var tiM = 4; tiM >= 1; tiM--) mctx.lineTo(nwM[tiM].x - 10, nwM[tiM].y + 8);
+          mctx.lineTo(-64, spM[4].y + 3);
+          mctx.lineTo(-50, spM[3].y - 6);
+          mctx.lineTo(-14, spM[1].y - 10);
+          mctx.lineTo(26, spM[0].y - 9);
+          mctx.closePath();
+          mctx.fillStyle = bgM; mctx.fill();
+          /* the white belly: a sliver from this angle, full in a roll —
+             with its gill slits and its own spots when it shows */
+          var bellyAM = 0.14 + 0.72 * bellyM;
+          mctx.beginPath();
+          mctx.ellipse(4, 12, 48, 13, 0, 0, Math.PI * 2);
+          mctx.fillStyle = 'rgba(233,240,244,' + bellyAM.toFixed(3) + ')'; mctx.fill();
+          if(bellyM > 0.32){
+            mctx.strokeStyle = 'rgba(15,25,35,0.30)'; mctx.lineWidth = 1.6;
+            for(var giM = 0; giM < 4; giM++){
+              mctx.beginPath(); mctx.moveTo(-16 + giM * 11, 6); mctx.lineTo(-3 + giM * 11, 17); mctx.stroke();
+            }
+            mctx.fillStyle = 'rgba(255,255,255,' + (0.5 * bellyM).toFixed(3) + ')';
+            [[-20, 12, 2.2], [-4, 17, 2.6], [12, 11, 1.9], [24, 16, 2.3], [-31, 16, 1.8]].forEach(function(sp2){
+              mctx.beginPath(); mctx.arc(sp2[0], sp2[1], sp2[2], 0, Math.PI * 2); mctx.fill();
+            });
+          }
+          /* cephalic fin, curled at the mouth, and the eye */
+          mctx.beginPath();
+          mctx.moveTo(86, -4); mctx.quadraticCurveTo(93, 4, 84, 10); mctx.quadraticCurveTo(80, 3, 86, -4);
+          mctx.fillStyle = '#0a0f16'; mctx.fill();
+          mctx.beginPath(); mctx.arc(63, -4, 1.7, 0, Math.PI * 2);
+          mctx.fillStyle = 'rgba(190,215,230,0.8)'; mctx.fill();
+          mctx.restore();
+        }
+      }
     }
     state.raf = requestAnimationFrame(frame);
   }

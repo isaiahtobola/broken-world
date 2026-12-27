@@ -14471,7 +14471,18 @@ button.bw-armed{white-space:normal !important; height:auto !important; min-heigh
 (function(){
   'use strict';
   function el(id){ return document.getElementById(id); }
-  function say(m){ if(window.toast) toast(m); }
+  function say(m){
+    /* Dec 26 bug (his catch): window.toast is the #toast DIV
+       (named element access), not the toast() helper, which lives
+       inside another script's scope — calling it threw and killed
+       the rest of the shelve success handler (no refresh, no
+       confirmation) even though the album had saved. */
+    if(typeof window.toast === 'function'){ window.toast(m); return; }
+    var t = el('toast'); if(!t) return;
+    t.textContent = m; t.classList.add('show');
+    clearTimeout(say._h);
+    say._h = setTimeout(function(){ t.classList.remove('show'); }, 3400);
+  }
 
   /* ---------- 1) file delete confirm ---------- */
   var pendingFile = null;
@@ -14872,7 +14883,15 @@ button.bw-armed{white-space:normal !important; height:auto !important; min-heigh
             if(r2.error){ done('Album made, but the tracks refused: ' + r2.error.message); bwFetchAlbums(); return; }
             closeBuilder();
             done('Album shelved — on File Share and your profile page, in the repository for good.');
+            /* Dec 26 bug (his catch): shelving worked but the page
+               stayed on Singles with the shelf hidden, so it looked
+               like nothing loaded. Land him on the Albums tab. */
+            setFsTab('albums');
             bwFetchAlbums();
+            setTimeout(function(){
+              var sh = el('alb-shelf');
+              if(sh) sh.scrollIntoView({ behavior:'smooth', block:'start' });
+            }, 350);
           });
         }, function(){ done('That did not land — try again in a moment.'); });
       };

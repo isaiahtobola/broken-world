@@ -584,6 +584,14 @@ body[data-theme="halloween"] .side-panel, body[data-theme="xmas"] .side-panel{ba
   color:var(--cream); padding:9px 12px; font:inherit; font-size:14px;
 }
 .media-link:focus{outline:none; border-color:var(--gold)}
+/* DEC 9, 2026 (late) — the optional post caption (his idea): one
+   slim line in the composer, wearing the media line's clothes */
+.caption-input{
+  flex:1; min-width:180px; background:#150d20; border:1px solid #3a2560; border-radius:10px;
+  color:var(--yellow); padding:9px 12px; font:inherit; font-size:14px;
+}
+.caption-input::placeholder{color:var(--muted)}
+.caption-input:focus{outline:none; border-color:var(--gold)}
 .media-up{
   font-family:var(--mono); font-size:12px; letter-spacing:.06em; cursor:pointer; white-space:nowrap;
   color:var(--yellow); border:1px solid rgba(255,209,102,.55); border-radius:999px; padding:8px 13px;
@@ -1119,6 +1127,20 @@ html.bw-mob.bw-seaview .depth-gauge{
 .post-btn:hover{background:var(--yellow)}
 .feed-empty{color:var(--muted); font-style:italic; text-align:center; padding:26px 10px; border:1px dashed rgba(184,166,217,.3); border-radius:14px}
 .post-body{white-space:pre-wrap; font-size:17px; line-height:1.55; color:var(--cream)}
+/* the caption, when a post carries one: a single hearth-gold line
+   over the words, lit like a title — posts without one render
+   exactly as they always have */
+.post-caption{margin:2px 0 10px; padding:7px 12px; font-size:16.5px; font-weight:600; letter-spacing:.01em; color:var(--yellow); background:linear-gradient(90deg, rgba(240,183,63,.16), rgba(240,183,63,.05) 70%, transparent); border-left:3px solid var(--gold); border-radius:0 8px 8px 0; overflow-wrap:anywhere}
+/* DEC 26, 2026 (his Option 1): the golden title exists on every
+   card but only ever shows in the Hub's desktop 5-lane wall
+   (rules below) — Sea, 1/2/3 lanes and phones never see it. */
+.post-gold-title{display:none}
+/* DEC 9, 2026 (late) — BACK ARROWS EVERYWHERE (his idea): the
+   member page's back chip was the only one; now the same chip
+   stands at the door of every sub-screen — the filtered Sea, the
+   Members wall, and the Sea's two library doors */
+.bw-back-row{margin:0 0 14px}
+.bw-modal-back{position:absolute; top:14px; left:16px; z-index:3}
 .post-del{margin-left:auto; color:var(--muted); background:none; border:none; cursor:pointer; font-size:14px}
 .post-del:hover{color:#ff7a7a}
 .media-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:36px}
@@ -1441,15 +1463,35 @@ body.wave-on .mrail{opacity:0; pointer-events:none}
      them. PC only, like every lane count: this whole block is
      min-width:761px, and the phone keeps its single row — its lane
      row never renders and no lane class applies there. */
-  #hub-feed.lanes-5{column-count:5; column-gap:18px}
-  #hub-feed.lanes-5 .post-card{break-inside:avoid; -webkit-column-break-inside:avoid}
-  #hub-feed.lanes-5 .bw-retry-note{break-inside:avoid}
-  /* in a five-wide column the name block must give: the Sea's
-     flex:1 0 auto (the Nov 2 no-squeeze fix) would push the
-     posted-in line outside the card here, so in lanes-5 only it
-     may shrink and wrap — whole words, inside the box. */
-  #hub-feed.lanes-5 .post-head{gap:8px}
-  #hub-feed.lanes-5 .post-head .who{flex:1 1 auto}
+  /* DEC 24, 2026 (his order, second ask): 5 LANES = a dense wall
+     of SAME-SIZE preview boxes so a lot of posts fit at once.
+     Every card is one fixed height. No ragged heights, no words
+     outside boxes. Media/reactions/comments step aside in this
+     view only — 1/2/3 lanes are untouched, and the full post
+     lives one tap away in the Sea.
+     DEC 26, 2026 (his Option 1): every box gets a GOLDEN TITLE —
+     caption if the post has one, else first seven words + … —
+     then the post's first words clamped under it. */
+  #hub-feed.lanes-5{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; align-items:stretch}
+  #hub-feed.lanes-5 .post-card{height:198px; margin:0; padding:13px 14px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer}
+  #hub-feed.lanes-5 .bw-retry-note{grid-column:1/-1}
+  #hub-feed.lanes-5 .post-head{gap:8px; margin-bottom:8px; flex:none; min-width:0}
+  #hub-feed.lanes-5 .avatar{width:30px; height:30px; font-size:13px}
+  #hub-feed.lanes-5 .post-head .who{flex:1 1 auto; min-width:0}
+  #hub-feed.lanes-5 .post-head .who b{display:block; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #hub-feed.lanes-5 .post-head .who span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px}
+  #hub-feed.lanes-5 .post-del{display:none}
+  /* DEC 26, 2026 (his Option 1): EVERY 5-lane box wears a golden
+     title — the caption when the post carries one, else its first
+     seven words + … (built in buildPostCard). The old caption line
+     steps aside here so it never prints twice; literal gold values
+     so the title stays gold in every season. */
+  #hub-feed.lanes-5 .post-caption{display:none}
+  #hub-feed.lanes-5 .post-gold-title{flex:none; margin:0 0 7px; padding:5px 9px 8px; max-height:calc(2.8em + 5px); font-size:14.5px; font-weight:700; line-height:1.4; letter-spacing:.01em; color:#ffd166; background:linear-gradient(90deg, rgba(240,183,63,.18), rgba(240,183,63,.05) 70%, transparent); border-left:3px solid #f0b73f; border-radius:0 8px 8px 0; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  #hub-feed.lanes-5 .post-body{font-size:14px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere}
+  #hub-feed.lanes-5 .post-media, #hub-feed.lanes-5 .reactions, #hub-feed.lanes-5 .counts,
+  #hub-feed.lanes-5 .comment-row, #hub-feed.lanes-5 .post-actions, #hub-feed.lanes-5 .lake-out-btn,
+  #hub-feed.lanes-5 .bw-carousel{display:none !important}
 }
 .hub-panel{display:none}
 .hub-panel.active{display:block; animation:viewFadeIn .45s ease both}
@@ -2152,6 +2194,110 @@ html.kint-lock{overflow:hidden !important}
    This site does NOT obey the phone's Reduce Motion setting. It froze
    every animation on his iPhone until he caught it (Settings >
    Accessibility > Motion). His pages move because HE says so. */
+
+/* ============ FILE DELETE CONFIRM + ALBUMS (Dec 23, 2026, his call) ============ */
+#file-del-modal .modal-card{
+  width:min(400px,94vw); background:var(--panel); border-color:var(--gold);
+  box-shadow:0 0 0 1px rgba(240,183,63,.55), 0 0 34px rgba(240,183,63,.55), 0 0 90px rgba(255,209,102,.28), 0 30px 70px rgba(0,0,0,.65);
+}
+#file-del-modal .del-preview{
+  color:var(--cream); font-size:15.5px; line-height:1.45; max-height:118px; overflow:hidden;
+  overflow-wrap:anywhere; margin:-6px 0 20px;
+}
+.alb-shelf{margin-top:34px; border-top:1px solid rgba(240,183,63,.35); padding-top:22px}
+.alb-shelf h2{font-size:clamp(22px,2.6vw,30px); font-weight:800; margin:0 0 4px}
+.alb-shelf .alb-sub{font-family:var(--mono); font-size:12.5px; color:var(--muted); margin:0 0 16px}
+.alb-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:16px}
+.alb-card{background:linear-gradient(160deg, rgba(52,34,84,.92), rgba(26,16,44,.95));
+  border:1px solid rgba(240,183,63,.45); border-radius:14px; padding:12px; cursor:pointer;
+  text-align:left; color:var(--cream); transition:transform .18s, border-color .18s, box-shadow .18s}
+.alb-card:hover{transform:translateY(-3px); border-color:var(--gold);
+  box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 22px rgba(240,183,63,.25)}
+.alb-cover{width:100%; aspect-ratio:1; object-fit:cover; border-radius:9px; display:block;
+  background:radial-gradient(circle at 35% 30%, #6d4fa1, #241536 72%)}
+.alb-cover-blank{display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:30px; color:var(--gold); letter-spacing:.1em}
+.alb-title{font-weight:700; font-size:15.5px; margin:10px 0 2px; overflow-wrap:anywhere}
+.alb-meta{font-family:var(--mono); font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em}
+.alb-empty{font-family:var(--mono); font-size:13px; color:var(--muted); padding:8px 2px}
+#album-modal .modal-card, #album-view-modal .modal-card{
+  width:min(560px,94vw); max-height:88vh; overflow:auto; background:var(--panel); border-color:var(--gold);
+  box-shadow:0 0 0 1px rgba(240,183,63,.5), 0 0 30px rgba(240,183,63,.45), 0 30px 70px rgba(0,0,0,.65)}
+.alb-kind-row{display:flex; gap:8px; margin:6px 0 14px}
+.alb-kind-btn{flex:1; background:rgba(240,183,63,.08); color:var(--cream);
+  border:1px solid rgba(240,183,63,.45); border-radius:10px; padding:10px; cursor:pointer;
+  font-family:var(--mono); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase}
+.alb-kind-btn.on{background:var(--gold); color:var(--ink); font-weight:700}
+.alb-field{width:100%; box-sizing:border-box; margin:6px 0 14px}
+.alb-track-pick{max-height:240px; overflow:auto; border:1px solid rgba(184,166,217,.3);
+  border-radius:10px; padding:8px; margin:6px 0 14px}
+.alb-pick-row{display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer}
+.alb-pick-row:hover{background:rgba(240,183,63,.08)}
+.alb-pick-row .alb-num{font-family:var(--mono); color:var(--gold); min-width:26px; text-align:center}
+.alb-pick-row .alb-pick-name{flex:1; overflow-wrap:anywhere; font-size:14.5px}
+.alb-mini-btn{background:rgba(240,183,63,.1); color:var(--gold); border:1px solid rgba(240,183,63,.5);
+  border-radius:8px; padding:5px 10px; cursor:pointer; font-family:var(--mono); font-size:12px}
+.alb-mini-btn:hover{background:rgba(240,183,63,.24); color:var(--yellow)}
+.alb-cover-row{display:flex; align-items:center; gap:14px; margin:6px 0 16px}
+.alb-cover-prev{width:74px; height:74px; border-radius:10px; object-fit:cover;
+  border:1px solid rgba(240,183,63,.5); background:radial-gradient(circle at 35% 30%, #6d4fa1, #241536 72%)}
+.alb-view-head{display:flex; gap:18px; align-items:flex-end; margin-bottom:16px}
+.alb-view-cover{width:132px; height:132px; border-radius:12px; object-fit:cover; flex:none;
+  border:1px solid rgba(240,183,63,.55); background:radial-gradient(circle at 35% 30%, #6d4fa1, #241536 72%)}
+.alb-view-track{display:flex; align-items:center; gap:12px; padding:9px 8px;
+  border-bottom:1px solid rgba(184,166,217,.18)}
+.alb-view-track .alb-num{font-family:var(--mono); color:var(--gold); min-width:28px; text-align:center}
+.alb-view-track .alb-pick-name{flex:1; overflow-wrap:anywhere}
+.up-albums{margin:10px 0 26px}
+/* Dec 23 round 2 (his call): Singles | Albums tabs, album cover
+   across every song, Spotify-style track numbers */
+.fs-tabs{display:flex; gap:8px; margin:18px 0 4px; flex-wrap:wrap}
+.fs-tab{background:rgba(240,183,63,.08); color:var(--cream); border:1px solid rgba(240,183,63,.45);
+  border-radius:999px; padding:9px 20px; cursor:pointer; font-family:var(--mono);
+  font-size:13px; letter-spacing:.1em; text-transform:uppercase}
+.fs-tab:hover{background:rgba(240,183,63,.2)}
+.fs-tab.on{background:var(--gold); color:var(--ink); font-weight:700;
+  box-shadow:0 0 18px rgba(240,183,63,.35)}
+.fs-tab .fs-tab-count{opacity:.75; margin-left:6px}
+.fs-section-head{margin:20px 0 6px}
+.fs-section-head h2{font-size:clamp(22px,2.6vw,30px); font-weight:800; margin:0 0 4px}
+.fs-section-head .alb-sub{font-family:var(--mono); font-size:12.5px; color:var(--muted); margin:0}
+.alb-shelf{margin-top:0; border-top:none; padding-top:0}
+.alb-track-icon{width:44px; height:44px; border-radius:7px; object-fit:cover; flex:none;
+  border:1px solid rgba(240,183,63,.5);
+  background:radial-gradient(circle at 35% 30%, #6d4fa1, #241536 72%)}
+.alb-track-icon-blank{display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:13px; color:var(--gold)}
+.alb-view-track .alb-num{font-size:16px; font-weight:700; min-width:34px}
+.alb-pick-row .alb-num{font-size:15px; font-weight:700}
+.alb-pick-row .alb-track-icon{width:38px; height:38px}
+.alb-pick-row.picked{background:rgba(240,183,63,.1); outline:1px solid rgba(240,183,63,.35)}
+.file-album-tag{font-family:var(--mono); font-size:10.5px; color:var(--gold);
+  border:1px solid rgba(240,183,63,.5); border-radius:999px; padding:2px 8px;
+  margin-left:8px; white-space:nowrap; vertical-align:middle}
+/* Dec 23 round 3 (his call): Close album / Open waveform buttons
+   pinned at the foot of the album window, so the way out to the
+   full waveform is always one tap — and it glows gold while a
+   track from this album is playing. */
+.alb-view-actions{position:sticky; bottom:-28px; margin:18px -32px -28px;
+  padding:14px 32px 20px; background:linear-gradient(180deg, rgba(26,16,44,0), var(--panel) 34%);
+  display:flex; gap:10px; flex-wrap:wrap}
+.alb-view-actions .auth-btn{margin-bottom:0; flex:1 1 150px}
+#album-view-wave{flex:1.35 1 180px}
+#album-view-wave.is-playing{box-shadow:0 0 0 1px rgba(240,183,63,.75), 0 0 26px rgba(240,183,63,.65);
+  animation:albWaveGlow 1.6s ease-in-out infinite}
+@keyframes albWaveGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(240,183,63,.6), 0 0 16px rgba(240,183,63,.45)}
+  50%{box-shadow:0 0 0 1px rgba(255,209,102,.95), 0 0 34px rgba(255,209,102,.8)}
+}
+@media (max-width:640px){
+  .alb-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:12px}
+  .alb-view-cover{width:96px; height:96px}
+  .alb-view-actions{margin:16px -32px -28px; padding:12px 20px 18px}
+  .alb-view-actions .auth-btn{flex:1 1 130px; padding:13px 10px}
+  #album-view-wave{flex:1 1 100%; order:-1}
+}
+
 </style>
 </head>
 <body class="first-load" data-current="home">
@@ -2522,12 +2668,14 @@ html.kint-lock{overflow:hidden !important}
           <div class="avatar">B</div>
           <div class="composer-main">
             <textarea id="sea-post-text" rows="3" placeholder="Share something with the Sea…" aria-label="Write a post"></textarea>
+            <div class="media-row"><input type="text" class="caption-input" maxlength="90" placeholder="Caption (optional) — one gold line over your post" aria-label="Caption (optional)"></div>
             <div class="media-row"><input type="url" class="media-link" placeholder="GIF / image / video link (optional)" aria-label="Media link"><label class="media-up">⬆ Upload<input type="file" class="media-file" accept="image/*,video/*" multiple hidden></label><span class="media-name"></span></div>
             <div class="bw-stage" aria-label="Photos staged for this post"></div>
             <div class="up-bar" hidden><div class="up-track"><div class="up-fill"></div></div><span class="up-pct">0%</span></div>
             <div class="composer-actions"><span class="composer-note">Open to read — join or log in to post</span><select id="sea-lake-sel" class="media-link" style="max-width:210px" hidden aria-label="Post into a lake"><option value="">Post to: The Sea</option></select><button class="post-btn" id="sea-post-btn">Post</button></div>
           </div>
         </div>
+        <div class="bw-back-row" id="bw-sea-back-row" hidden><button class="chip" id="bw-sea-back" type="button">← Back to the Sea</button></div>
         <div id="sea-feed"></div>
         <p class="feed-empty" id="sea-empty">The Sea is quiet. Your first post lands here — live for everyone who sails in.</p>
       </div>
@@ -2559,6 +2707,7 @@ html.kint-lock{overflow:hidden !important}
     <button class="chip" id="up-back" type="button">← Back to the Sea</button>
     <h2 class="up-title" id="up-title">A member's posts</h2>
     <p class="up-sub" id="up-sub">Tap a name in the Sea's search or on the Hub's Members wall, and every post that member has made gathers here.</p>
+    <div id="up-albums"></div>
     <div id="up-feed"></div>
     <p class="feed-empty" id="up-empty" hidden></p>
   </div>
@@ -2586,6 +2735,7 @@ html.kint-lock{overflow:hidden !important}
       <div class="avatar">B</div>
       <div class="composer-main">
         <textarea id="hub-post-text" rows="3" placeholder="Share something with the Hub…" aria-label="Write a post"></textarea>
+        <div class="media-row"><input type="text" class="caption-input" maxlength="90" placeholder="Caption (optional) — one gold line over your post" aria-label="Caption (optional)"></div>
         <div class="media-row"><input type="url" class="media-link" placeholder="GIF / image / video link (optional)" aria-label="Media link"><label class="media-up">⬆ Upload<input type="file" class="media-file" accept="image/*,video/*" multiple hidden></label><span class="media-name"></span></div>
         <div class="bw-stage" aria-label="Photos staged for this post"></div>
         <div class="up-bar" hidden><div class="up-track"><div class="up-fill"></div></div><span class="up-pct">0%</span></div>
@@ -2603,6 +2753,7 @@ html.kint-lock{overflow:hidden !important}
       <p class="feed-empty">No files yet — members will hang files here. The live two-way vault lives in File Share.</p>
     </div><!-- /hubpanel-files -->
     <div class="hub-panel" id="hubpanel-members">
+      <div class="bw-back-row"><button class="chip" id="bw-members-back" type="button">← Back</button></div>
       <div id="members-wall"><p class="feed-empty">No members yet — join, and your name is the first one on this wall.</p></div><button class="member-join-btn" type="button" data-view="join">Join Broken World</button><p class="feed-empty" style="margin-top:10px">Signing up on the Join page makes you a member of Broken World. Post in the Sea, and your name takes its place on this wall.</p>
     </div><!-- /hubpanel-members -->
     <div class="hub-panel" id="hubpanel-about">
@@ -2663,10 +2814,20 @@ html.kint-lock{overflow:hidden !important}
         <input class="search-box" id="files-search" type="search" placeholder="Search files..." aria-label="Search files">
         <button class="send-btn" id="send-file-btn">Send a file</button>
         <button type="button" class="wave-btn" id="wave-view-btn" aria-pressed="false">View waveform</button>
+        <button type="button" class="wave-btn" id="make-album-btn">Make an album</button>
         <span class="fs-stamp" title="Player build v8 — clap map + kick map (per-track study; the kick map drives the pump, fast rolls included), 2026-11-12">player v8</span>
         <input type="file" id="file-picker" multiple hidden>
       </div>
       <div class="fs-up" id="fs-up" hidden><div class="fs-up-name" id="fs-up-name"></div><div class="up-bar" hidden><div class="up-track"><div class="up-fill" id="fs-up-fill"></div></div><span class="up-pct" id="fs-up-pct">0%</span></div></div>
+      <div class="fs-tabs" role="tablist" aria-label="File Share sections">
+        <button type="button" class="fs-tab on" id="fs-tab-singles" role="tab" aria-selected="true">Singles<span class="fs-tab-count" id="fs-count-singles"></span></button>
+        <button type="button" class="fs-tab" id="fs-tab-albums" role="tab" aria-selected="false">Albums<span class="fs-tab-count" id="fs-count-albums"></span></button>
+      </div>
+      <div id="fs-singles">
+      <div class="fs-section-head">
+        <h2>Singles</h2>
+        <p class="alb-sub">Singular files uploaded to the site, one by one. Songs gathered into an album wear that album's cover here too.</p>
+      </div>
       <div class="files-table-head">
         <span class="sortable" data-sort="name">Item name ↕</span><span class="sortable" data-sort="date">Last updated ↕</span><span>Views</span><span>Favorites</span><span>Contributors</span>
       </div>
@@ -2674,6 +2835,14 @@ html.kint-lock{overflow:hidden !important}
       <div class="library-empty" id="files-empty">
         <p class="big">The Library is Empty.</p>
         <p>Hit <b>Send a file</b> and it lands right here — in the real vault, live for everyone. Members send files; everyone can download. Click a row and the wall answers; star your favorites.</p>
+      </div>
+      </div>
+      <div class="alb-shelf" id="alb-shelf" hidden>
+        <div class="fs-section-head">
+        <h2>Albums</h2>
+        <p class="alb-sub">Albums and compilations members have shelved from their own songs. They live here and on each member's profile page.</p>
+        </div>
+        <div class="alb-grid" id="alb-grid"></div>
       </div>
     </div>
   </div>
@@ -2881,6 +3050,69 @@ html.kint-lock{overflow:hidden !important}
   </div>
 </div>
 
+
+<!-- ================= FILE DELETE CONFIRM (Dec 23, his call: same gold window as the Sea) ================= -->
+<div class="modal-backdrop" id="file-del-modal" hidden>
+  <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="file-del-title">
+    <button class="modal-x" id="file-del-x" aria-label="Cancel — keep the file">✕</button>
+    <h3 id="file-del-title">Are you sure you want to delete?</h3>
+    <p class="modal-sub">This takes the file out of the vault for good — there is no undo. If it is on an album, it leaves the album too.</p>
+    <p class="del-preview" id="file-del-preview"></p>
+    <div class="del-row">
+      <button class="auth-btn" id="file-del-cancel" type="button">Cancel</button>
+      <button class="auth-btn del-btn-danger" id="file-del-yes" type="button">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ALBUM BUILDER (Dec 23, his call) ================= -->
+<div class="modal-backdrop" id="album-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="album-modal-title">
+    <button class="modal-x" id="album-x" aria-label="Cancel — no album made">✕</button>
+    <h3 id="album-modal-title">Make an album</h3>
+    <p class="modal-sub">Gather your own songs into an album or compilation. It lives on File Share and on your profile page — in the repository, for good.</p>
+    <div class="alb-kind-row" role="group" aria-label="Album or compilation">
+      <button type="button" class="alb-kind-btn on" id="alb-kind-album">Album</button>
+      <button type="button" class="alb-kind-btn" id="alb-kind-comp">Compilation</button>
+    </div>
+    <input class="search-box alb-field" id="alb-title" type="text" maxlength="90" placeholder="Album title" aria-label="Album title">
+    <div class="alb-cover-row">
+      <img class="alb-cover-prev" id="alb-cover-prev" alt="">
+      <div>
+        <button type="button" class="alb-mini-btn" id="alb-cover-btn">Choose cover art</button>
+        <p class="modal-sub" style="margin:8px 0 0">Optional. A square picture sits best.</p>
+      </div>
+      <input type="file" id="alb-cover-picker" accept="image/*" hidden>
+    </div>
+    <p class="modal-sub" style="margin-bottom:0">Tap your songs in the order they should play. Tap again to take one back off. Use the arrows to rearrange.</p>
+    <div class="alb-track-pick" id="alb-track-pick"></div>
+    <div class="del-row">
+      <button class="auth-btn" id="album-cancel" type="button">Cancel</button>
+      <button class="auth-btn" id="album-create" type="button">Create album</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ALBUM VIEW (Dec 23) ================= -->
+<div class="modal-backdrop" id="album-view-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="album-view-title">
+    <button class="modal-x" id="album-view-x" aria-label="Close album">✕</button>
+    <div class="alb-view-head">
+      <img class="alb-view-cover" id="album-view-cover" alt="">
+      <div>
+        <h3 id="album-view-title" style="margin:0 0 4px"></h3>
+        <p class="alb-meta" id="album-view-meta"></p>
+      </div>
+    </div>
+    <div id="album-view-tracks"></div>
+    <div class="alb-view-actions">
+      <button class="auth-btn gold" id="album-view-wave" type="button">Open waveform</button>
+      <button class="auth-btn" id="album-view-close" type="button">Close album</button>
+      <button class="auth-btn del-btn-danger" id="album-view-delete" type="button" hidden>Delete album</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= POST-LANDING HEARTH RIPPLE (Dec 9, 2026) ================= -->
 <div id="bw-post-ripple" aria-hidden="true"><div class="bw-ripple-wash"></div><div class="bw-ripple-ring"></div><div class="bw-ripple-ring r2"></div></div>
 
@@ -2888,6 +3120,7 @@ html.kint-lock{overflow:hidden !important}
 <div class="modal-backdrop" id="sea-help-modal" hidden>
   <div class="modal-card waters-guide-card" role="dialog" aria-modal="true" aria-labelledby="sea-help-title">
     <button class="modal-x" id="sea-help-close" aria-label="Close the Waters guide">✕</button>
+    <button class="chip bw-modal-back" id="sea-help-back" type="button">← Back</button>
     <h3 id="sea-help-title">How the Waters Work</h3>
     <p class="modal-sub">Every button on the Sea page, in plain words — in order, no guessing.</p>
     <p class="waters-guide-intro">The <b>Sea</b> is the whole ocean. Every post lives there. <b>Lakes</b> and <b>Rivers</b> are smaller waters inside it. A Lake is like a group, made for one topic. A River ties several Lakes together into one feed. Lakes and Rivers organize posts — they never trap them, and they never delete them. Read this guide from the top, and you will know the whole page.</p>
@@ -2912,6 +3145,7 @@ html.kint-lock{overflow:hidden !important}
 <div class="modal-backdrop" id="waters-library-modal" hidden>
   <div class="modal-card waters-library-card" role="dialog" aria-modal="true" aria-labelledby="waters-library-title">
     <button class="modal-x" id="waters-library-close" aria-label="Close the Waters Library">✕</button>
+    <button class="chip bw-modal-back" id="waters-library-back" type="button">← Back</button>
     <h3 id="waters-library-title">Waters Library</h3>
     <p class="modal-sub">Every lake and river on the Sea, shelved by their full names. Tap one to sail straight to it.</p>
     <div class="wl-section"><h4 class="wl-h">Lakes</h4><div class="wl-list" id="wl-lakes"></div></div>
@@ -3329,7 +3563,30 @@ function buildPostCard(post, idx){
   var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Write a comment...'; inp.setAttribute('aria-label','Write a comment');
   inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); toast('Comments arrive in the November build.'); inp.value = ''; } });
   crow.appendChild(inp);
-  card.appendChild(head); card.appendChild(body); card.appendChild(rx); card.appendChild(counts); card.appendChild(crow);
+  card.appendChild(head);
+  /* DEC 26, 2026 (his Option 1) — the golden title for the Hub's
+     5-lane wall: caption/title if the post carries one, else a
+     summary made of its first seven words + … (media-only posts
+     get a plain label so no box ever stands title-less). The
+     element rides on every card but CSS only ever shows it in
+     #hub-feed.lanes-5 on desktop — Sea, 1/2/3 lanes and phones
+     render exactly as before. */
+  var goldTitle = document.createElement('p');
+  var capText = (post.caption || '').trim();
+  if(capText){ goldTitle.className = 'post-gold-title is-caption'; goldTitle.textContent = capText; }
+  else{
+    var titleWords = (post.text || '').trim().split(/\s+/).filter(Boolean);
+    goldTitle.className = 'post-gold-title is-summary';
+    goldTitle.textContent = titleWords.length
+      ? titleWords.slice(0, 7).join(' ') + (titleWords.length > 7 ? ' …' : '')
+      : 'Media post';
+  }
+  card.appendChild(goldTitle);
+  /* DEC 9, 2026 (late) — the caption (his idea): when a post
+     carries one, it rides over the words as one highlighted gold
+     line; posts without one render exactly as they always have */
+  if(post.caption){ var cap = document.createElement('p'); cap.className = 'post-caption'; cap.textContent = post.caption; card.appendChild(cap); }
+  card.appendChild(body); card.appendChild(rx); card.appendChild(counts); card.appendChild(crow);
   return card;
 }
 function renderPosts(){
@@ -3346,8 +3603,12 @@ function makePost(textareaId){
   var ta = document.getElementById(textareaId);
   var text = (ta.value || '').trim();
   if(!text){ toast('Write something first — the Sea is listening.'); return; }
-  var posts = loadPosts(); posts.unshift({text:text, ts:Date.now()}); savePosts(posts);
-  ta.value = ''; renderPosts();
+  var comp = ta.closest ? ta.closest('.post-composer') : null;
+  var capEl = comp ? comp.querySelector('.caption-input') : null;
+  var caption = capEl ? (capEl.value || '').trim().slice(0, 90) : '';
+  var rec = {text:text, ts:Date.now()}; if(caption) rec.caption = caption;
+  var posts = loadPosts(); posts.unshift(rec); savePosts(posts);
+  ta.value = ''; if(capEl) capEl.value = ''; renderPosts();
   toast('Posted to your demo Sea — saved in this browser only.');
 }
 document.getElementById('sea-post-btn').addEventListener('click', function(){ makePost('sea-post-text'); });
@@ -3376,6 +3637,7 @@ function fmtSize(b){
    Safety first: the analysis copy loads with CORS — if a file ever
    refuses it, a plain element takes over and the sound still plays;
    the circle just keeps its ambient lava life for that file. */
+window.isAudioFile = isAudioFile;
 function isAudioFile(name){ return /\.(mp3|wav|ogg|oga|m4a|m4b|flac|aac|opus|aif|aiff|webm|wma|caf|mid|midi)$/i.test(name || ''); }
 var BW_ACTX = null, BW_AN = null, BW_FREQ = null;
 function bwWakeCtx(){
@@ -3448,6 +3710,7 @@ window.__bwFileRec = function(id){
 window.__bwFileUrl = function(f){
   try { return fileUrls[f.id] || (f.key ? bwWorkerGet(f) : null); } catch(e){ return null; }
 };
+window.bwTogglePlay = bwTogglePlay;
 function bwTogglePlay(f, sync){
   var cur = window.__bwAudio;
   if(cur && cur.id === f.id && cur.a){
@@ -3512,6 +3775,7 @@ function bwTogglePlay(f, sync){
   a.src = playUrl;
   if(sync) sync();
 }
+window.renderFiles = renderFiles; /* Dec 23: albums script re-renders after delete */
 function renderFiles(){
   var all = loadFiles();
   var files = all.slice();
@@ -3549,11 +3813,26 @@ function renderFiles(){
     }
     nm.textContent = f.name;
     var sz = document.createElement('span'); sz.className = 'fsize'; sz.textContent = fmtSize(f.size);
-    if(f.cover){
-      var cov = document.createElement('img'); cov.className = 'file-cover'; cov.src = f.cover; cov.alt = ''; cov.loading = 'lazy';
+    /* Dec 23 (his call): a song gathered into an album wears that
+       album's cover automatically — here in Singles too. The
+       album cover wins over the file's own art while it is shelved;
+       unshelve it and its own art is still underneath, untouched. */
+    var bwAlb = (window.bwAlbumOfFile ? bwAlbumOfFile(f.id) : null);
+    var bwIcon = (bwAlb && bwAlb.cover_url) ? bwAlb.cover_url : f.cover;
+    if(bwIcon){
+      var cov = document.createElement('img'); cov.className = 'file-cover'; cov.src = bwIcon; cov.alt = ''; cov.loading = 'lazy';
+      if(bwAlb && bwAlb.cover_url) cov.title = 'Cover from the album "' + bwAlb.title + '"';
       nameCell.appendChild(cov);
     }
-    nameCell.appendChild(nm); nameCell.appendChild(sz);
+    nameCell.appendChild(nm);
+    if(bwAlb){
+      var bwTag = document.createElement('span'); bwTag.className = 'file-album-tag';
+      var bwPos = (window.bwAlbumTrackNo ? bwAlbumTrackNo(bwAlb.id, f.id) : 0);
+      bwTag.textContent = bwAlb.title + (bwPos ? ' · track ' + bwPos : '');
+      bwTag.title = 'This song is shelved on "' + bwAlb.title + '"';
+      nameCell.appendChild(bwTag);
+    }
+    nameCell.appendChild(sz);
     var date = document.createElement('span'); date.className = 'fmeta';
     date.textContent = new Date(f.ts).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
     var views = document.createElement('span'); views.className = 'fmeta'; views.textContent = f.views || 0;
@@ -3578,11 +3857,12 @@ function renderFiles(){
       }
     });
     var del = document.createElement('button'); del.className = 'del-btn'; del.textContent = '✕';
+    del.title = 'Delete your file';
     del.addEventListener('click', function(e){
       e.stopPropagation();
-      if(window.__bwDeleteFile) window.__bwDeleteFile(f);
-      saveFiles(loadFiles().filter(function(x){ return x.id !== f.id; }));
-      renderFiles(); toast('Removed from the library.');
+      /* DEC 23, 2026 (his call): same gold confirm window as the
+         Sea — nothing deletes until Delete inside the window. */
+      if(window.bwAskDeleteFile) bwAskDeleteFile(f);
     });
     if(isAudioFile(f.name)){
       var pb = document.createElement('button'); pb.className = 'play-btn'; pb.type = 'button';
@@ -3595,7 +3875,11 @@ function renderFiles(){
       pb.addEventListener('click', function(e){ e.stopPropagation(); bwTogglePlay(f, syncPb); });
       acts.appendChild(pb);
     }
-    acts.appendChild(dl); acts.appendChild(del);
+    acts.appendChild(dl);
+    /* no-moderation law: the delete ✕ rides only on your own
+       rows once the live vault is loaded */
+    var bwLiveFiles = (typeof BW !== 'undefined' && BW && BW.sb && BW.files);
+    if(!bwLiveFiles || f.mine) acts.appendChild(del);
     /* ROUND 2 — cover art belongs to the file's owner alone: the
        Art controls only ever appear on your own rows (the
        notebook's files update rule is owner-only too). */
@@ -3970,8 +4254,11 @@ var BW_CONFIG = {
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpra3NwdWJuZWVyc3Riem51ZXZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNjk5MDksImV4cCI6MjEwODk0NTkwOX0.efbYEnmtaQ757MEfJpFk-UWuwWggvzEcKUVZoNWsO-M',
   WORKER_URL: 'https://bw-files.isaiahtobola.workers.dev'
 };
+window.BW_CONFIG = BW_CONFIG;
 window.BW = BW; /* one name, reachable from every room of the house */
+window.bwKey = bwKey;
 function bwKey(key){ return key.split('/').map(encodeURIComponent).join('/'); }
+window.bwOpenModal = bwOpenModal;
 function bwOpenModal(){ var m = document.getElementById('login-modal'); if(m) m.hidden = false; }
 function bwCloseModal(){ var m = document.getElementById('login-modal'); if(m) m.hidden = true; }
 
@@ -4033,7 +4320,7 @@ function bwFetchPosts(){
   } });
 }
 function bwFetchPostsRaw(){
-  return BW.sb.from('posts').select('id, body, author, author_name, media_url, media_type, created_at, lake_id' + (BW.noMediaUrls ? '' : ', media_urls'))
+  return BW.sb.from('posts').select('id, body, author, author_name, media_url, media_type, created_at, lake_id' + (BW.noMediaUrls ? '' : ', media_urls') + (BW.noCaption ? '' : ', caption'))
     .order('created_at', {ascending:false}).limit(100)
     .then(function(r){
       if(r.error){
@@ -4041,11 +4328,15 @@ function bwFetchPostsRaw(){
            answers with an error naming it — fall back to the classic
            select and the Sea runs exactly as before. */
         if(!BW.noMediaUrls && /media_urls/.test(r.error.message || '')){ BW.noMediaUrls = true; return bwFetchPostsRaw(); }
+        /* DEC 9 (late): the caption column gets the same patience —
+           until it lands, the Sea simply runs without it */
+        if(!BW.noCaption && /caption/.test(r.error.message || '')){ BW.noCaption = true; return bwFetchPostsRaw(); }
         throw r.error;
       }
       BW.posts = bwRelicsPartition((r.data || []).map(function(row){
         return { id: row.id, text: row.body, ts: new Date(row.created_at).getTime(),
                  author: row.author_name || 'member', author_id: row.author,
+                 caption: (typeof row.caption === 'string' && row.caption) ? row.caption : null,
                  media_url: row.media_url || null, media_type: row.media_type || null,
                  media_urls: (Array.isArray(row.media_urls) && row.media_urls.length) ? row.media_urls.filter(function(u){ return typeof u === 'string' && u; }) : null,
                  lake_id: row.lake_id || null };
@@ -4094,6 +4385,7 @@ function bwTypeOf(name, mime){
 /* UPLOAD BAR driver (his 2026-10-31 call): XHR carries real upload
    progress (fetch cannot report it) — the composer's .up-bar fills
    with the file's own bytes on their way to the vault, then hides. */
+window.bwUploadFile = bwUploadFile;
 function bwUploadFile(file, comp, cb){
   var bar = comp ? comp.querySelector('.up-bar') : null;
   var fill = bar ? bar.querySelector('.up-fill') : null;
@@ -4131,6 +4423,8 @@ function liveMakePost(textareaId){
   var text = (ta.value || '').trim();
   var comp = ta.closest ? ta.closest('.post-composer') : null;
   var linkEl = comp ? comp.querySelector('.media-link') : null;
+  var capEl = comp ? comp.querySelector('.caption-input') : null;
+  var caption = capEl ? (capEl.value || '').trim().slice(0, 90) : '';
   var fileEl = comp ? comp.querySelector('.media-file') : null;
   var link = linkEl ? (linkEl.value || '').trim() : '';
   var files = (fileEl && fileEl.files) ? Array.prototype.slice.call(fileEl.files) : [];
@@ -4150,8 +4444,11 @@ function liveMakePost(textareaId){
        media_url above stays the first photo, so every older view
        of the post (the Hub gallery included) keeps working. */
     if(mediaUrls && mediaUrls.length > 1 && !BW.noMediaUrls) payload.media_urls = mediaUrls;
+    /* DEC 9 (late): the caption rides the post the same way —
+       stored only when the poster wrote one */
+    if(caption && !BW.noCaption) payload.caption = caption;
     var afterPost = function(msg){
-      ta.value = ''; if(linkEl) linkEl.value = ''; if(fileEl) fileEl.value = '';
+      ta.value = ''; if(linkEl) linkEl.value = ''; if(capEl) capEl.value = ''; if(fileEl) fileEl.value = '';
       if(fileEl && fileEl.__bwClearStage) fileEl.__bwClearStage();
       var nm = comp ? comp.querySelector('.media-name') : null; if(nm) nm.textContent = '';
       bwFetchPosts();
@@ -4171,21 +4468,32 @@ function liveMakePost(textareaId){
       }
       toast(msg);
     };
-    BW.sb.from('posts').insert(payload)
-      .then(function(r){
-        if(r.error && payload.media_urls && /media_urls/.test(r.error.message || '')){
-          /* the notebook does not know media_urls yet — the post
-             still lands, wearing its first photo, and carousels
-             light up the moment the column lands */
-          BW.noMediaUrls = true; delete payload.media_urls;
-          return BW.sb.from('posts').insert(payload).then(function(r2){
-            if(r2.error){ toast('The Sea refused that one: ' + r2.error.message); return; }
-            afterPost('Posted \u2014 the carousel rides as its first photo until the notebook wakes.');
-          });
-        }
-        if(r.error){ toast('The Sea refused that one: ' + r.error.message); return; }
-        afterPost(mediaUrls && mediaUrls.length > 1 ? 'Posted \u2014 your carousel is live for everyone.' : 'Posted \u2014 live for everyone.');
-      });
+    var bwInsertAttempt = function(){
+      BW.sb.from('posts').insert(payload)
+        .then(function(r){
+          if(r.error && payload.caption !== undefined && /caption/.test(r.error.message || '')){
+            /* the notebook does not know the caption column yet —
+               the post still lands, just without its gold line, and
+               captions light up the moment the column lands */
+            BW.noCaption = true; delete payload.caption;
+            bwInsertAttempt();
+            return;
+          }
+          if(r.error && payload.media_urls && /media_urls/.test(r.error.message || '')){
+            /* the notebook does not know media_urls yet — the post
+               still lands, wearing its first photo, and carousels
+               light up the moment the column lands */
+            BW.noMediaUrls = true; delete payload.media_urls;
+            return BW.sb.from('posts').insert(payload).then(function(r2){
+              if(r2.error){ toast('The Sea refused that one: ' + r2.error.message); return; }
+              afterPost('Posted \u2014 the carousel rides as its first photo until the notebook wakes.');
+            });
+          }
+          if(r.error){ toast('The Sea refused that one: ' + r.error.message); return; }
+          afterPost(mediaUrls && mediaUrls.length > 1 ? 'Posted \u2014 your carousel is live for everyone.' : 'Posted \u2014 live for everyone.');
+        });
+    };
+    bwInsertAttempt();
   };
   if(files.length > 1){
     /* ROUND 2: several pictures at once ride as ONE carousel post */
@@ -5050,6 +5358,12 @@ function bwEditPost(post, card){
 }
 function bwDecorate(){
     if(window.__bwRiverMembers) window.__bwRiverMembers();
+  /* DEC 9 (late) — the filtered Sea wears its back chip exactly
+     while a filter is on (saved shelf, one lake, one river) and
+     puts it away on the whole Sea; bwDecorate runs after every
+     filter change, so the chip can never drift out of sync */
+  var bwBackRow9 = document.getElementById('bw-sea-back-row');
+  if(bwBackRow9) bwBackRow9.hidden = !(BW.showSaved || BW.lakeFilter || BW.riverFilter);
   if(!BW.posts) return;
   [['sea-feed', true], ['hub-feed', false]].forEach(function(pair){
     var box = document.getElementById(pair[0]);
@@ -6224,6 +6538,7 @@ window.__bwAuth = function(form){
     who.appendChild(b); who.appendChild(s);
     head.appendChild(av); head.appendChild(who);
     card.appendChild(head);
+    if(p.caption){ var ucap = document.createElement('p'); ucap.className = 'post-caption'; ucap.textContent = p.caption; card.appendChild(ucap); }
     if(p.text){ var body = document.createElement('p'); body.className = 'post-body'; body.textContent = p.text; card.appendChild(body); }
     var urls = (p.media_urls && p.media_urls.length) ? p.media_urls : (p.media_url ? [p.media_url] : []);
     /* ROUND 3: a photo set rides here as the same carousel the
@@ -6255,6 +6570,20 @@ window.__bwAuth = function(form){
   };
   var upBackBtn = document.getElementById('up-back');
   if(upBackBtn) upBackBtn.addEventListener('click', function(){ switchView('sea'); });
+  /* DEC 9, 2026 (late) — BACK ARROWS EVERYWHERE (his idea): the
+     filtered Sea's back chip walks through the same door the
+     "The Sea" chip has always been (its handler clears saved,
+     lake and river together); the Members wall's chip returns to
+     the Hub's front tab; the two library doors' chips close
+     through their own ✕, the road they already had */
+  var seaBackBtn = document.getElementById('bw-sea-back');
+  if(seaBackBtn) seaBackBtn.addEventListener('click', function(){ var ca = document.getElementById('chip-all'); if(ca) ca.click(); });
+  var membersBackBtn = document.getElementById('bw-members-back');
+  if(membersBackBtn) membersBackBtn.addEventListener('click', function(){ var d = document.querySelector('.hub-tab-btn[data-hubtab="discussion"]'); if(d) d.click(); });
+  var helpBackBtn = document.getElementById('sea-help-back');
+  if(helpBackBtn) helpBackBtn.addEventListener('click', function(){ var c = document.getElementById('sea-help-close'); if(c) c.click(); });
+  var libBackBtn = document.getElementById('waters-library-back');
+  if(libBackBtn) libBackBtn.addEventListener('click', function(){ var c = document.getElementById('waters-library-close'); if(c) c.click(); });
   var bwLeaveArm = {}; /* lakeId -> arm expiry (ms); lives outside the DOM so a re-render can never disarm a confirm tap */
   function bwRenderRiverMembers(){
     var host = document.getElementById('river-members');
@@ -6478,6 +6807,16 @@ document.querySelectorAll('.hub-tab-btn').forEach(function(btn){
   var n = 1;
   try{ var v = window.localStorage.getItem('bw-hub-lanes'); if(v === '2') n = 2; else if(v === '3') n = 3; else if(v === '5') n = 5; }catch(e){}
   apply(n);
+  /* DEC 24: a 5-lane preview box is a door — tap it and the full
+     post opens in the Sea (name clicks keep their own door). */
+  feed.addEventListener('click', function(e){
+    if(n !== 5) return;
+    if(e.target.closest('button, a, input, .who-name')) return;
+    var card = e.target.closest('.post-card'); if(!card) return;
+    var idx = Array.prototype.indexOf.call(feed.querySelectorAll('.post-card'), card);
+    var post = (window.BW && BW.posts) ? BW.posts[idx] : null;
+    if(post && window.__bwGoSeaPost) window.__bwGoSeaPost(post);
+  });
   btn.addEventListener('click', function(){
     n = (n === 1) ? 2 : (n === 2) ? 3 : (n === 3) ? 5 : 1;
     apply(n);
@@ -6543,14 +6882,6 @@ window.addEventListener('wheel', function(e){
   if(loginActive && e.deltaY < 0){
     carState.speed = Math.min(carState.speed + Math.min(-e.deltaY, 60)*0.012, 3.2);
     carState.lastWheel = performance.now();
-  }
-}, {passive:true});
-/* DEC 9, 2026 — the headlights' swivel: the last place a DESKTOP
-   pointer rested over the Login room, in client coords. Touch
-   never registers here (his spec: desktop pointer only). */
-window.addEventListener('pointermove', function(e){
-  if((e.pointerType === 'mouse' || e.pointerType === 'pen') && document.getElementById('view-login').classList.contains('active')){
-    carState.beamX = e.clientX; carState.beamY = e.clientY; carState.beamSeen = true;
   }
 }, {passive:true});
 /* Sea plankton-bloom clicks (shared): the Sea runner consumes fresh clicks. */
@@ -7253,41 +7584,6 @@ runners['car-canvas'] = function(canvas, ctx, state){
     ctx.fillStyle = 'rgba(255,209,102,.9)';
     var dashW = 46*DPR, gap = 64*DPR, off = (carState.dist*9*DPR) % (dashW+gap);
     for(var dx = -off; dx < W2; dx += dashW+gap){ ctx.fillRect(dx, roadY+8*DPR, dashW, 5*DPR); }
-    /* DEC 9, 2026 — HEADLIGHTS FOLLOW THE CURSOR (his idea): a
-       warm cone pours from the lamp and sweeps toward the
-       visitor's pointer, eased so it swings like a lamp on a
-       swivel, clamped so it always throws forward of the car.
-       Until a desktop pointer moves over the room, the beam
-       rests straight ahead. The wheel-throttle above and the
-       cacti's crossing-glow are untouched. */
-    var lampS = DPR * Math.max(0.85, W2/1500);
-    var lampBob = Math.sin(now/90) * (0.6 + (carState.speed + (carState.mode==='zoom' ? 2.2 : 0)) * 0.9) * DPR;
-    var lampX = carX + 114 * lampS, lampY = roadY + 16*DPR + lampBob - 26 * lampS;
-    var beamTgt = -0.06;
-    if(carState.beamSeen){
-      beamTgt = Math.atan2((carState.beamY - rect.top) * DPR - lampY, (carState.beamX - rect.left) * DPR - lampX);
-      beamTgt = Math.max(-1.15, Math.min(0.85, beamTgt));
-    }
-    if(carState.beamAng === undefined) carState.beamAng = -0.06;
-    carState.beamAng += (beamTgt - carState.beamAng) * Math.min(1, dt * 7);
-    var ba2 = carState.beamAng, blen2 = 470 * DPR;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    var bg2 = ctx.createLinearGradient(lampX, lampY, lampX + Math.cos(ba2) * blen2, lampY + Math.sin(ba2) * blen2);
-    bg2.addColorStop(0, 'rgba(255,214,110,0.34)');
-    bg2.addColorStop(0.55, 'rgba(255,196,92,0.13)');
-    bg2.addColorStop(1, 'rgba(255,196,92,0)');
-    ctx.fillStyle = bg2;
-    ctx.beginPath();
-    ctx.moveTo(lampX, lampY);
-    ctx.lineTo(lampX + Math.cos(ba2 - 0.145) * blen2, lampY + Math.sin(ba2 - 0.145) * blen2);
-    ctx.lineTo(lampX + Math.cos(ba2 + 0.145) * blen2, lampY + Math.sin(ba2 + 0.145) * blen2);
-    ctx.closePath(); ctx.fill();
-    var fg2 = ctx.createRadialGradient(lampX, lampY, 0, lampX, lampY, 34 * DPR);
-    fg2.addColorStop(0, 'rgba(255,233,168,0.5)'); fg2.addColorStop(1, 'rgba(255,233,168,0)');
-    ctx.fillStyle = fg2;
-    ctx.beginPath(); ctx.arc(lampX, lampY, 34 * DPR, 0, 6.29); ctx.fill();
-    ctx.restore();
     /* the car */
     drawCar(carState.pos*W2, roadY+16*DPR, now);
     /* near cacti (faster) — drawn AFTER the car (his catch, Nov 7):
@@ -7439,7 +7735,7 @@ runners['sea-canvas'] = function(canvas, ctx, state){
       SP.dots.push({
         fx: (cells[i][0] + 0.16 + Math.random() * 0.68) / cols, y: y0 + (cells[i][1] + 0.16 + Math.random() * 0.68) * cellH,
         r: snow ? 0.8 + Math.random() * 1.4 : 0.7 + Math.random() * 2.1,
-        snow: snow, sp: snow ? 6 + Math.random() * 10 : 3 + Math.random() * 7,
+        snow: snow, wake: 0, sp: snow ? 6 + Math.random() * 10 : 3 + Math.random() * 7,
         sway: Math.random() * Math.PI * 2, swaySp: 0.2 + Math.random() * 0.5,
         hue: Math.random(), tw: Math.random() * Math.PI * 2
       });
@@ -8348,6 +8644,42 @@ runners['sea-canvas'] = function(canvas, ctx, state){
           var x3 = d3.fx * W + Math.sin(t * d3.swaySp + d3.sway) * 7 * s.dpr, y3 = yCss3 * kTile3;
           var tw3 = 0.55 + 0.45 * Math.sin(t * 2 + d3.tw);
           var fl3 = d3.snow ? 0 : spSequenceGlow(d3, now);
+          /* DEC 9, 2026 (late) — THE GLOW-WAKE (the creature
+             project's second gift): when the manta swims through
+             the field, the plankton near her body and wings flare
+             hearth-gold and fade behind her — she disturbs the
+             water she crosses. Proximity is one ellipse test in
+             the shared page space both canvases paint in (her
+             centre, a body-and-wingspan ellipse); the flare rises
+             fast toward the ellipse's heart and decays ~6% a
+             frame once she has passed, so the wake is a comet,
+             not a stain. Snow never flares — it is not alive.
+             Sea only: the manta herself only swims in Sea mode,
+             and the gate below matches hers. Opacity and radius
+             only — nothing here touches layout or scroll. */
+          if(!d3.snow){
+            var mWk3 = state._manta;
+            if(mWk3 && state.lakeK < 0.05 && state.riverK < 0.05){
+              var wdx3 = (x3 - mWk3.x) / (200 * kTile3), wdy3 = (y3 - mWk3.y) / (132 * kTile3);
+              var we3 = wdx3 * wdx3 + wdy3 * wdy3;
+              if(we3 < 1){
+                var wt3 = 1 - we3, wc3 = d3.wake || 0;
+                if(wt3 > wc3) d3.wake = Math.min(1, wc3 + (wt3 - wc3) * 0.4 + 0.08);
+              }
+            }
+            if(d3.wake){ d3.wake *= 0.94; if(d3.wake < 0.02) d3.wake = 0; }
+          }
+          var wk3 = d3.wake || 0;
+          if(wk3 > 0.02 && wk3 >= fl3){
+            var wHalo3 = d3.r * s.dpr * (4 + 7 * wk3);
+            pctx.fillStyle = 'rgba(240,183,63,' + (0.26 * wk3 * seaAlpha3).toFixed(3) + ')';
+            pctx.beginPath(); pctx.arc(x3, y3, wHalo3, 0, 6.29); pctx.fill();
+            pctx.fillStyle = 'rgba(255,190,84,' + (0.44 * wk3 * seaAlpha3).toFixed(3) + ')';
+            pctx.beginPath(); pctx.arc(x3, y3, wHalo3 * 0.45, 0, 6.29); pctx.fill();
+            pctx.fillStyle = 'rgba(255,238,196,' + ((0.40 + 0.6 * wk3) * seaAlpha3).toFixed(3) + ')';
+            pctx.beginPath(); pctx.arc(x3, y3, d3.r * s.dpr * (1 + 0.9 * wk3), 0, 6.29); pctx.fill();
+            continue;
+          }
           if(fl3 > 0.02){
             var haloR3 = d3.r * s.dpr * (4 + 7 * fl3);
             pctx.fillStyle = 'rgba(64,255,213,' + (0.30 * fl3 * seaAlpha3).toFixed(3) + ')';
@@ -8690,75 +9022,148 @@ runners['sea-canvas'] = function(canvas, ctx, state){
         var cosRM = Math.cos(rollM), sinRM = Math.sin(rollM);
         var bellyM = rollingM ? (0.5 - 0.5 * cosRM) : 0;
         if(mVisM){
+          /* DEC 23, 2026 — THE MANTA, RE-MODELLED (his call: fix the
+             invisible spot, make her more real despite 2D, go crazy).
+             What was wrong: the old silhouette pinched the head to a
+             line — eye and cephalic fin floated on water — and the
+             belly ellipse spilled OUTSIDE the outline as a pale
+             see-through oval. Now: a real head with crown, mouth and
+             two curled cephalic fins; every layer (belly, spots, fin
+             rays, sheen) clipped inside one smooth outline, so no
+             part of her can ever be invisible or spill. Dorsal
+             gradient with plum sheen, countershaded belly, five gill
+             slits, deterministic dorsal spots, pectoral fin rays,
+             gold-teal rim light, and a tapered segmented whip tail.
+             Wing tips ride a travelling flap wave; in a barrel roll
+             the wings fold (cos) and the white belly with its gills
+             and spots takes over, like the real animal. */
           var phM = M.phase;
-          var spM = [];
-          for(var siM = 0; siM < 5; siM++) spM.push({ x: 74 - siM * 36.5, y: Math.sin(phM - siM * 0.7) * siM * 1.9 });
-          function wingM(far){
-            var pts = [], bxM = spM[1].x, byM = spM[1].y;
-            for(var wj = 0; wj < 5; wj++){
-              var flapM = Math.sin(phM - wj * 0.62) * (3 + wj * 5.4);
-              pts.push({
-                x: bxM - wj * (far ? 14 : 17),
-                y: byM + (far ? (-wj * 17 * cosRM - flapM * 0.55) : (wj * 26 * cosRM + flapM))
-              });
-            }
-            return pts;
+          var flapM = Math.sin(phM), flap2M = Math.sin(phM - 1.15);
+          var foldM = 0.35 + 0.65 * Math.abs(cosRM); /* wings fold through a roll */
+          var tipNY = (74 + flapM * 26) * foldM;      /* near wingtip height */
+          var tipFY = (-72 - flap2M * 20) * foldM;    /* far wingtip height */
+          var tailSway = Math.sin(phM * 0.8);
+          function silhouetteM(){
+            mctx.beginPath();
+            mctx.moveTo(94, -4);                                   /* mouth tip */
+            mctx.quadraticCurveTo(88, -13, 68, -15);               /* crown */
+            mctx.quadraticCurveTo(38, -17, 12, -11);               /* back */
+            mctx.bezierCurveTo(-8, -2, -34, 34 + flapM * 10, -60, tipNY); /* near wing leading edge to tip */
+            mctx.bezierCurveTo(-44, 44 + flapM * 8, -58, 20, -74, 7);     /* near wing trailing edge */
+            mctx.quadraticCurveTo(-40, 16, -6, 17);                /* underside */
+            mctx.quadraticCurveTo(42, 17, 74, 11);                 /* belly to throat */
+            mctx.quadraticCurveTo(92, 6, 94, -4);                  /* jaw */
+            mctx.closePath();
           }
-          var fwM = wingM(true), nwM = wingM(false);
+          function farWingM(){
+            mctx.beginPath();
+            mctx.moveTo(44, -12);
+            mctx.bezierCurveTo(14, -30, -14, -58, -40, tipFY);
+            mctx.bezierCurveTo(-34, -34, -46, -12, -62, 2);
+            mctx.quadraticCurveTo(-20, -6, 18, -6);
+            mctx.quadraticCurveTo(40, -7, 44, -12);
+            mctx.closePath();
+          }
           mctx.save();
           mctx.translate(M.x, M.y);
           mctx.rotate(M.pitch + 0.30 * sinRM);
           mctx.scale(M.dir * uM, uM);
-          /* the whip tail trails first, under everything */
+          /* soft under-layer halo, same outline breathed larger —
+             she reads against dark water, head included */
+          mctx.save(); mctx.translate(6, 0); mctx.scale(1.06, 1.12); mctx.translate(-6, 0);
+          silhouetteM(); mctx.fillStyle = 'rgba(148,172,196,0.12)'; mctx.fill(); mctx.restore();
+          mctx.save(); mctx.translate(6, 0); mctx.scale(1.03, 1.055); mctx.translate(-6, 0);
+          silhouetteM(); mctx.fillStyle = 'rgba(170,196,216,0.26)'; mctx.fill(); mctx.restore();
+          /* tapered whip tail, segmented sine, under everything */
           mctx.beginPath();
-          mctx.moveTo(-70, spM[4].y);
-          mctx.quadraticCurveTo(-120, spM[4].y + Math.sin(phM * 0.85) * 8, -174, spM[4].y + Math.sin(phM * 0.85 - 0.9) * 13);
-          mctx.strokeStyle = 'rgba(7,10,16,0.85)'; mctx.lineWidth = 2.4; mctx.lineCap = 'round'; mctx.stroke();
-          /* far wing, smaller and darker, behind the body */
-          mctx.beginPath();
-          mctx.moveTo(42, -5);
-          for(var fiM = 1; fiM < 5; fiM++) mctx.lineTo(fwM[fiM].x, fwM[fiM].y);
-          mctx.lineTo(-34, spM[2].y - 7); mctx.lineTo(6, spM[0].y - 9); mctx.closePath();
-          mctx.fillStyle = 'rgba(4,6,10,0.88)'; mctx.fill();
-          /* body + near wing, one silhouette */
-          var bellyLoM = Math.round(70 + (214 - 70) * bellyM), bellyHiM = Math.round(90 + (226 - 90) * bellyM);
-          var bgM = mctx.createLinearGradient(0, -16, 0, 42);
-          bgM.addColorStop(0, '#0a0f16'); bgM.addColorStop(0.45, '#0e1622');
-          bgM.addColorStop(0.78, 'rgb(' + Math.round(bellyLoM * 0.55) + ',' + Math.round(bellyLoM * 0.68) + ',' + Math.round(bellyLoM * 0.8) + ')');
-          bgM.addColorStop(1, 'rgb(' + bellyLoM + ',' + bellyHiM + ',' + Math.round(234 * (0.4 + 0.6 * Math.max(bellyM, 0.25))) + ')');
-          mctx.beginPath();
-          mctx.moveTo(86, -2);
-          mctx.quadraticCurveTo(58, -9, 44, -6);
-          for(var liM = 1; liM < 5; liM++) mctx.lineTo(nwM[liM].x + 8 - liM * 1.5, nwM[liM].y - 5);
-          for(var tiM = 4; tiM >= 1; tiM--) mctx.lineTo(nwM[tiM].x - 10, nwM[tiM].y + 8);
-          mctx.lineTo(-64, spM[4].y + 3);
-          mctx.lineTo(-50, spM[3].y - 6);
-          mctx.lineTo(-14, spM[1].y - 10);
-          mctx.lineTo(26, spM[0].y - 9);
-          mctx.closePath();
-          mctx.fillStyle = bgM; mctx.fill();
-          /* the white belly: a sliver from this angle, full in a roll —
-             with its gill slits and its own spots when it shows */
-          var bellyAM = 0.14 + 0.72 * bellyM;
-          mctx.beginPath();
-          mctx.ellipse(4, 12, 48, 13, 0, 0, Math.PI * 2);
-          mctx.fillStyle = 'rgba(233,240,244,' + bellyAM.toFixed(3) + ')'; mctx.fill();
-          if(bellyM > 0.32){
-            mctx.strokeStyle = 'rgba(15,25,35,0.30)'; mctx.lineWidth = 1.6;
-            for(var giM = 0; giM < 4; giM++){
-              mctx.beginPath(); mctx.moveTo(-16 + giM * 11, 6); mctx.lineTo(-3 + giM * 11, 17); mctx.stroke();
-            }
-            mctx.fillStyle = 'rgba(255,255,255,' + (0.5 * bellyM).toFixed(3) + ')';
-            [[-20, 12, 2.2], [-4, 17, 2.6], [12, 11, 1.9], [24, 16, 2.3], [-31, 16, 1.8]].forEach(function(sp2){
-              mctx.beginPath(); mctx.arc(sp2[0], sp2[1], sp2[2], 0, Math.PI * 2); mctx.fill();
-            });
+          var tailPts = [];
+          for(var tp = 0; tp <= 8; tp++){
+            tailPts.push({ x: -72 - tp * 15,
+              y: 5 + Math.sin(phM * 0.8 - tp * 0.55) * (2 + tp * 1.7),
+              w: Math.max(0.35, 2.6 - tp * 0.3) });
           }
-          /* cephalic fin, curled at the mouth, and the eye */
-          mctx.beginPath();
-          mctx.moveTo(86, -4); mctx.quadraticCurveTo(93, 4, 84, 10); mctx.quadraticCurveTo(80, 3, 86, -4);
-          mctx.fillStyle = '#0a0f16'; mctx.fill();
-          mctx.beginPath(); mctx.arc(63, -4, 1.7, 0, Math.PI * 2);
-          mctx.fillStyle = 'rgba(190,215,230,0.8)'; mctx.fill();
+          mctx.moveTo(tailPts[0].x, tailPts[0].y - tailPts[0].w);
+          for(var tq = 1; tq <= 8; tq++) mctx.lineTo(tailPts[tq].x, tailPts[tq].y - tailPts[tq].w);
+          for(var tr = 8; tr >= 0; tr--) mctx.lineTo(tailPts[tr].x, tailPts[tr].y + tailPts[tr].w);
+          mctx.closePath();
+          mctx.fillStyle = 'rgba(10,16,24,0.92)'; mctx.fill();
+          /* far wing behind the body, darker, its own flap phase */
+          farWingM();
+          var fwG = mctx.createLinearGradient(30, -70, -40, 0);
+          fwG.addColorStop(0, 'rgba(16,26,40,0.95)');
+          fwG.addColorStop(1, 'rgba(5,8,14,0.95)');
+          mctx.fillStyle = fwG; mctx.fill();
+          mctx.strokeStyle = 'rgba(150,190,210,0.28)'; mctx.lineWidth = 1.1; mctx.stroke();
+          /* body + near wing: dorsal gradient, plum sheen in the dark */
+          silhouetteM();
+          var bgM = mctx.createLinearGradient(20, -20, -30, 80);
+          var dk = Math.round(10 + 26 * bellyM), dk2 = Math.round(22 + 40 * bellyM);
+          bgM.addColorStop(0, 'rgb(' + dk + ',' + Math.round(dk * 1.5) + ',' + Math.round(dk * 2.1) + ')');
+          bgM.addColorStop(0.42, 'rgb(' + dk2 + ',' + Math.round(dk2 * 1.25) + ',' + Math.round(dk2 * 1.8) + ')');
+          bgM.addColorStop(0.75, 'rgb(24,32,54)');
+          bgM.addColorStop(1, 'rgb(40,50,78)');
+          mctx.fillStyle = bgM; mctx.fill();
+          /* everything below is clipped inside her outline */
+          mctx.save(); silhouetteM(); mctx.clip();
+          /* countershaded belly — a sliver cruising, full in a roll */
+          var bellyG = mctx.createLinearGradient(0, -4, 0, 30);
+          bellyG.addColorStop(0, 'rgba(233,240,244,0)');
+          bellyG.addColorStop(1, 'rgba(236,243,247,' + (0.32 + 0.63 * bellyM).toFixed(3) + ')');
+          mctx.fillStyle = bellyG; mctx.fillRect(-80, -20, 180, 110);
+          /* travelling sheen along the back, phase-locked to the flap */
+          var sheenX = 30 + Math.sin(phM - 0.6) * 26;
+          var sheenG = mctx.createRadialGradient(sheenX, -8, 2, sheenX, -8, 62);
+          sheenG.addColorStop(0, 'rgba(190,220,240,' + (0.20 * (1 - bellyM)).toFixed(3) + ')');
+          sheenG.addColorStop(1, 'rgba(190,220,240,0)');
+          mctx.fillStyle = sheenG; mctx.fillRect(-80, -30, 190, 70);
+          /* pectoral fin rays, shoulder to trailing edge */
+          mctx.strokeStyle = 'rgba(200,225,245,0.10)'; mctx.lineWidth = 1.3;
+          for(var fr = 0; fr < 6; fr++){
+            mctx.beginPath(); mctx.moveTo(16, -2);
+            mctx.quadraticCurveTo(-16 - fr * 4, 16 + fr * 5 + flapM * 5,
+              -52 + fr * 3, 30 + fr * 8 + flapM * (6 + fr));
+            mctx.stroke();
+          }
+          /* dorsal spots — every manta's belly print is unique; hers
+             is fixed, so she is recognisably herself every pass */
+          mctx.fillStyle = 'rgba(220,236,248,' + (0.13 + 0.35 * bellyM).toFixed(3) + ')';
+          [[40,-8,2.4],[18,-11,1.8],[-6,-6,2.8],[-28,4,2.0],[56,-4,1.6],[2,6,2.2],
+           [-40,16,1.7],[30,4,1.5],[-16,14,2.5],[66,2,1.4]].forEach(function(sp2){
+            mctx.beginPath(); mctx.arc(sp2[0], sp2[1], sp2[2], 0, Math.PI * 2); mctx.fill();
+          });
+          /* five gill slits on the belly, showing as she rolls */
+          mctx.strokeStyle = 'rgba(18,30,44,' + (0.18 + 0.5 * bellyM).toFixed(3) + ')';
+          mctx.lineWidth = 1.7; mctx.lineCap = 'round';
+          for(var giM = 0; giM < 5; giM++){
+            mctx.beginPath();
+            mctx.moveTo(38 - giM * 11, 7);
+            mctx.quadraticCurveTo(33 - giM * 11, 12, 27 - giM * 11, 15);
+            mctx.stroke();
+          }
+          mctx.restore(); /* unclip */
+          /* rim light: gold-teal along her whole edge */
+          silhouetteM();
+          mctx.strokeStyle = 'rgba(240,209,130,0.35)'; mctx.lineWidth = 1.2; mctx.stroke();
+          /* two curled cephalic fins at the mouth — the devil horns */
+          [[94,-6,1],[88,7,0.8]].forEach(function(cf){
+            mctx.beginPath();
+            mctx.moveTo(cf[0] - 6 * cf[2], cf[1] - 4 * cf[2]);
+            mctx.quadraticCurveTo(cf[0] + 7 * cf[2], cf[1] - 3 * cf[2], cf[0] + 5 * cf[2], cf[1] + 4 * cf[2]);
+            mctx.quadraticCurveTo(cf[0] + 1 * cf[2], cf[1] + 1 * cf[2], cf[0] - 2 * cf[2], cf[1] + 5 * cf[2]);
+            mctx.quadraticCurveTo(cf[0] - 7 * cf[2], cf[1] + 2 * cf[2], cf[0] - 6 * cf[2], cf[1] - 4 * cf[2]);
+            mctx.closePath();
+            mctx.fillStyle = '#101a28'; mctx.fill();
+            mctx.strokeStyle = 'rgba(240,209,130,0.4)'; mctx.lineWidth = 0.9; mctx.stroke();
+          });
+          /* mouth line + eye with pale ring and highlight */
+          mctx.beginPath(); mctx.moveTo(93, 1); mctx.quadraticCurveTo(84, 5, 74, 6);
+          mctx.strokeStyle = 'rgba(6,10,16,0.85)'; mctx.lineWidth = 1.6; mctx.stroke();
+          mctx.beginPath(); mctx.arc(67, -6, 2.9, 0, Math.PI * 2);
+          mctx.fillStyle = 'rgba(205,228,242,0.9)'; mctx.fill();
+          mctx.beginPath(); mctx.arc(67, -6, 1.8, 0, Math.PI * 2);
+          mctx.fillStyle = '#05080e'; mctx.fill();
+          mctx.beginPath(); mctx.arc(67.7, -6.8, 0.6, 0, Math.PI * 2);
+          mctx.fillStyle = 'rgba(255,255,255,0.95)'; mctx.fill();
           mctx.restore();
         }
       }
@@ -14049,6 +14454,457 @@ button.bw-armed{white-space:normal !important; height:auto !important; min-heigh
   var start = keyFromURL();
   if(start) showRoom(start);
 })();
+</script>
+<script>
+
+/* ============================================================
+   DEC 23, 2026 — FILE DELETE CONFIRM + ALBUMS (his call).
+   1) The ✕ on a File Share row opens the same gold confirm
+      window the Sea posts use. Nothing deletes until Delete
+      inside the window. Own files only (no-moderation law).
+   2) Albums + compilations: a member gathers their own songs
+      into a named, ordered shelf with cover art. Albums show
+      on File Share and on the owner's profile page. Needs
+      albums.sql run once in Supabase; until then the shelf
+      stays hidden and File Share works exactly as before.
+   ============================================================ */
+(function(){
+  'use strict';
+  function el(id){ return document.getElementById(id); }
+  function say(m){ if(window.toast) toast(m); }
+
+  /* ---------- 1) file delete confirm ---------- */
+  var pendingFile = null;
+  window.bwAskDeleteFile = function(f){
+    var m = el('file-del-modal'); if(!m) return;
+    pendingFile = f;
+    var pv = el('file-del-preview');
+    if(pv) pv.textContent = f && f.name ? f.name : '(a file with no name)';
+    m.hidden = false;
+  };
+  function closeFileDel(){ var m = el('file-del-modal'); if(m) m.hidden = true; pendingFile = null; }
+  if(el('file-del-modal')){
+    el('file-del-cancel').addEventListener('click', closeFileDel);
+    el('file-del-x').addEventListener('click', closeFileDel);
+    el('file-del-modal').addEventListener('click', function(e){ if(e.target === el('file-del-modal')) closeFileDel(); });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && !el('file-del-modal').hidden) closeFileDel();
+    });
+    el('file-del-yes').addEventListener('click', function(){
+      var f = pendingFile; closeFileDel(); if(!f) return;
+      if(window.__bwDeleteFile) window.__bwDeleteFile(f);
+      if(window.BW && BW.files) BW.files = BW.files.filter(function(x){ return x.id !== f.id; });
+      try{ saveFiles(loadFiles().filter(function(x){ return x.id !== f.id; })); }catch(e){}
+      if(window.renderFiles) renderFiles();
+      bwFetchAlbums();
+      say('Removed from the library.');
+    });
+  }
+
+  /* ---------- 2) albums ---------- */
+  var albums = null;        /* null = not loaded / tables not there yet */
+  var albumTracks = {};     /* album_id -> [file_id in order] */
+  /* Dec 23 round 2: which album a song is shelved on (first match),
+     its numeric track spot, and the Singles | Albums tabs. */
+  function bwAlbumOfFile(fid){
+    if(!albums) return null;
+    for(var i = 0; i < albums.length; i++){
+      if((albumTracks[albums[i].id] || []).indexOf(fid) >= 0) return albums[i];
+    }
+    return null;
+  }
+  function bwAlbumTrackNo(aid, fid){
+    var ids = albumTracks[aid] || [], i = ids.indexOf(fid);
+    return i >= 0 ? i + 1 : 0;
+  }
+  window.bwAlbumOfFile = bwAlbumOfFile;
+  window.bwAlbumTrackNo = bwAlbumTrackNo;
+  var fsTab = 'singles';
+  function setFsTab(t){
+    fsTab = t;
+    var sing = el('fs-singles'), shelf = el('alb-shelf');
+    if(sing) sing.hidden = t !== 'singles';
+    if(shelf) shelf.hidden = t !== 'albums';
+    [['fs-tab-singles','singles'],['fs-tab-albums','albums']].forEach(function(pair){
+      var b = el(pair[0]); if(!b) return;
+      b.classList.toggle('on', t === pair[1]);
+      b.setAttribute('aria-selected', t === pair[1] ? 'true' : 'false');
+    });
+  }
+  window.bwSetFsTab = setFsTab;
+  if(el('fs-tab-singles')){
+    el('fs-tab-singles').addEventListener('click', function(){ setFsTab('singles'); });
+    el('fs-tab-albums').addEventListener('click', function(){ setFsTab('albums'); });
+  }
+  function fsCounts(){
+    var cs = el('fs-count-singles'), ca = el('fs-count-albums');
+    if(cs) cs.textContent = ((window.BW && BW.files) || []).length || '';
+    if(ca) ca.textContent = albums ? (albums.length || '') : '';
+  }
+  var builder = { kind:'album', order:[], coverFile:null, coverUrl:null };
+
+  function fileById(id){
+    var list = (window.BW && BW.files) || [];
+    for(var i = 0; i < list.length; i++) if(list[i].id === id) return list[i];
+    return null;
+  }
+  function albumCard(a){
+    var card = document.createElement('button');
+    card.type = 'button'; card.className = 'alb-card';
+    var n = (albumTracks[a.id] || []).length;
+    if(a.cover_url){
+      var img = document.createElement('img');
+      img.className = 'alb-cover'; img.src = a.cover_url; img.alt = ''; img.loading = 'lazy';
+      card.appendChild(img);
+    } else {
+      var blank = document.createElement('div');
+      blank.className = 'alb-cover alb-cover-blank';
+      blank.textContent = (a.title || 'BW').slice(0, 2).toUpperCase();
+      card.appendChild(blank);
+    }
+    var t = document.createElement('div'); t.className = 'alb-title'; t.textContent = a.title;
+    var meta = document.createElement('div'); meta.className = 'alb-meta';
+    meta.textContent = (a.kind === 'compilation' ? 'Compilation' : 'Album') + ' · ' +
+      (a.owner_name || 'member') + ' · ' + n + (n === 1 ? ' track' : ' tracks');
+    card.appendChild(t); card.appendChild(meta);
+    card.addEventListener('click', function(){ openAlbum(a); });
+    return card;
+  }
+  function renderShelf(){
+    var shelf = el('alb-shelf'); if(!shelf) return;
+    fsCounts();
+    if(fsTab === 'albums') shelf.hidden = false; else shelf.hidden = true;
+    var grid0 = el('alb-grid');
+    if(!albums){
+      /* graceful before albums.sql runs: tab explains, singles untouched */
+      if(grid0){ grid0.innerHTML = '';
+        var p0 = document.createElement('p'); p0.className = 'alb-empty';
+        p0.textContent = 'The albums shelf is still waking — one quick notebook step (albums.sql) and it lights up. Singles work as always.';
+        grid0.appendChild(p0);
+      }
+      return;
+    }
+    var grid = el('alb-grid'); grid.innerHTML = '';
+    if(!albums.length){
+      var p = document.createElement('p'); p.className = 'alb-empty';
+      p.textContent = 'No albums yet. Hit Make an album and shelve the first one — it stays in the repository for good.';
+      grid.appendChild(p); return;
+    }
+    albums.forEach(function(a){ grid.appendChild(albumCard(a)); });
+    /* album covers now known: refresh Singles so shelved songs
+       pick up their album cover + track tag automatically */
+    if(window.renderFiles) renderFiles();
+    fsCounts();
+  }
+  function renderProfileAlbums(name){
+    var host = el('up-albums'); if(!host) return;
+    host.innerHTML = '';
+    if(!albums) return;
+    var mine = albums.filter(function(a){ return (a.owner_name || 'member') === name; });
+    if(!mine.length) return;
+    var wrap = document.createElement('div'); wrap.className = 'alb-shelf up-albums';
+    var h = document.createElement('h2'); h.textContent = 'Albums';
+    var sub = document.createElement('p'); sub.className = 'alb-sub';
+    sub.textContent = 'Albums and compilations by ' + name + ', from File Share.';
+    var grid = document.createElement('div'); grid.className = 'alb-grid';
+    mine.forEach(function(a){ grid.appendChild(albumCard(a)); });
+    wrap.appendChild(h); wrap.appendChild(sub); wrap.appendChild(grid);
+    host.appendChild(wrap);
+  }
+  function bwFetchAlbums(){
+    if(!window.BW || !BW.sb) return;
+    Promise.all([
+      BW.sb.from('albums').select('id, owner, owner_name, title, kind, cover_url, created_at')
+        .order('created_at', { ascending:false }).limit(200),
+      BW.sb.from('album_tracks').select('album_id, file_id, track_order')
+        .order('track_order', { ascending:true }).limit(5000)
+    ]).then(function(res){
+      if(res[0].error || res[1].error){ albums = null; renderShelf(); return; }
+      albums = res[0].data || [];
+      albumTracks = {};
+      (res[1].data || []).forEach(function(r){
+        (albumTracks[r.album_id] = albumTracks[r.album_id] || []).push(r.file_id);
+      });
+      renderShelf();
+    }, function(){ albums = null; renderShelf(); });
+  }
+  window.bwFetchAlbums = bwFetchAlbums;
+
+  /* album view */
+  var viewing = null, deleteArmed = false;
+  /* Dec 23 round 3 (his call): "make a close album or open
+     waveform button" — the Open waveform button glows while a
+     track from THIS album is the one playing. */
+  function syncAlbumWaveBtn(){
+    var wb = el('album-view-wave');
+    if(!wb) return;
+    var a = window.__bwAudio;
+    var on = !!(viewing && a && a.a && !a.a.paused &&
+                (albumTracks[viewing.id] || []).indexOf(a.id) >= 0);
+    wb.classList.toggle('is-playing', on);
+    wb.textContent = on ? 'Open waveform — now playing' : 'Open waveform';
+  }
+  function openAlbum(a){
+    viewing = a; deleteArmed = false;
+    el('album-view-title').textContent = a.title;
+    var ids = albumTracks[a.id] || [];
+    el('album-view-meta').textContent =
+      (a.kind === 'compilation' ? 'Compilation' : 'Album') + ' · ' +
+      (a.owner_name || 'member') + ' · ' + ids.length + (ids.length === 1 ? ' track' : ' tracks');
+    var cov = el('album-view-cover');
+    if(a.cover_url){ cov.src = a.cover_url; cov.style.visibility = 'visible'; }
+    else { cov.removeAttribute('src'); cov.style.visibility = 'hidden'; }
+    var box = el('album-view-tracks'); box.innerHTML = '';
+    if(!ids.length){
+      var p = document.createElement('p'); p.className = 'alb-empty';
+      p.textContent = 'No tracks on this shelf yet.';
+      box.appendChild(p);
+    }
+    ids.forEach(function(fid, i){
+      var f = fileById(fid);
+      var row = document.createElement('div'); row.className = 'alb-view-track';
+      var num = document.createElement('span'); num.className = 'alb-num'; num.textContent = i + 1;
+      /* his call: the album cover goes across every song — each
+         track's icon IS the album art (own art only if no album cover) */
+      var iconSrc = a.cover_url || (f && f.cover) || null;
+      var icon;
+      if(iconSrc){
+        icon = document.createElement('img'); icon.className = 'alb-track-icon';
+        icon.src = iconSrc; icon.alt = ''; icon.loading = 'lazy';
+      } else {
+        icon = document.createElement('span');
+        icon.className = 'alb-track-icon alb-track-icon-blank';
+        icon.textContent = (a.title || 'BW').slice(0, 2).toUpperCase();
+      }
+      var nm = document.createElement('span'); nm.className = 'alb-pick-name';
+      nm.textContent = f ? f.name : '(a track that left the vault)';
+      row.appendChild(num); row.appendChild(icon); row.appendChild(nm);
+      if(f && window.isAudioFile && isAudioFile(f.name)){
+        var pb = document.createElement('button');
+        pb.type = 'button'; pb.className = 'alb-mini-btn'; pb.textContent = '▶ Play';
+        pb.addEventListener('click', function(){
+          /* Dec 23 (his call): a song played from inside an album
+             drives the SAME waveform as Singles — same bwTogglePlay
+             road, same analyser tap, same seek bar. If the wave
+             view is off, turn it on so he can see it move. */
+          var vf = el('view-files'), wb = el('wave-view-btn');
+          var starting = !(window.__bwAudio && window.__bwAudio.id === f.id &&
+                           window.__bwAudio.a && !window.__bwAudio.a.paused);
+          if(starting && vf && vf.classList.contains('active') &&
+             !vf.classList.contains('wave-focus') && wb) wb.click();
+          if(window.bwTogglePlay) bwTogglePlay(f, function(){
+            var on = window.__bwAudio && window.__bwAudio.id === f.id &&
+                     window.__bwAudio.a && !window.__bwAudio.a.paused;
+            pb.textContent = on ? '⏸ Pause' : '▶ Play';
+            syncAlbumWaveBtn();
+          });
+        });
+        row.appendChild(pb);
+      }
+      box.appendChild(row);
+    });
+    var del = el('album-view-delete');
+    var own = window.BW && BW.user && a.owner === BW.user.id;
+    del.hidden = !own;
+    del.textContent = 'Delete album';
+    el('album-view-modal').hidden = false;
+    syncAlbumWaveBtn();
+  }
+  function closeAlbumView(){ el('album-view-modal').hidden = true; viewing = null; }
+  /* Open waveform: close the album window, land on File Share's
+     Albums shelf (so Back to files returns right to the albums),
+     and turn the full waveform on. Playback is never touched —
+     the song keeps playing through the same road. Waveform code
+     itself is untouched; this only taps its own View button. */
+  function openWaveformFromAlbum(){
+    closeAlbumView();
+    if(window.bwSetFsTab) bwSetFsTab('albums');
+    var vf = el('view-files'), wb = el('wave-view-btn');
+    var turnOn = function(){
+      if(vf && wb && !vf.classList.contains('wave-focus')) wb.click();
+    };
+    if(vf && vf.classList.contains('active')){ turnOn(); return; }
+    if(typeof switchView === 'function'){
+      switchView('files');
+      setTimeout(turnOn, 480); /* let the room finish arriving */
+    } else {
+      var nav = document.querySelector('[data-view="files"]');
+      if(nav) nav.click();
+      setTimeout(turnOn, 480);
+    }
+  }
+  if(el('album-view-modal')){
+    el('album-view-x').addEventListener('click', closeAlbumView);
+    el('album-view-close').addEventListener('click', closeAlbumView);
+    if(el('album-view-wave'))
+      el('album-view-wave').addEventListener('click', openWaveformFromAlbum);
+    el('album-view-modal').addEventListener('click', function(e){
+      if(e.target === el('album-view-modal')) closeAlbumView();
+    });
+    el('album-view-delete').addEventListener('click', function(){
+      if(!viewing || !window.BW || !BW.sb) return;
+      if(!deleteArmed){
+        deleteArmed = true;
+        this.textContent = 'Sure? Songs stay, shelf goes — tap again';
+        return;
+      }
+      var a = viewing; closeAlbumView();
+      BW.sb.from('albums').delete().eq('id', a.id).then(function(r){
+        if(r.error){ say('That did not go through: ' + r.error.message); return; }
+        say('Album shelf removed. Every song is still in File Share.');
+        bwFetchAlbums();
+      });
+    });
+  }
+
+  /* builder */
+  function renderPick(){
+    var box = el('alb-track-pick'); box.innerHTML = '';
+    var mine = ((window.BW && BW.files) || []).filter(function(f){
+      return f.mine && window.isAudioFile && isAudioFile(f.name);
+    });
+    if(!mine.length){
+      var p = document.createElement('p'); p.className = 'alb-empty';
+      p.textContent = 'No songs of yours in File Share yet — Send a file first, then gather them here.';
+      box.appendChild(p); return;
+    }
+    mine.forEach(function(f){
+      var idx = builder.order.indexOf(f.id);
+      var row = document.createElement('div'); row.className = 'alb-pick-row';
+      var num = document.createElement('span'); num.className = 'alb-num';
+      num.textContent = idx >= 0 ? (idx + 1) : '·';
+      if(idx >= 0) row.classList.add('picked');
+      /* picked songs wear the cover being chosen, live — pick an
+         image and it goes across every song on the album at once */
+      var prev = el('alb-cover-prev');
+      var iconSrc = (idx >= 0 && prev && prev.getAttribute('src')) ? prev.src : (f.cover || null);
+      var icon;
+      if(iconSrc){
+        icon = document.createElement('img'); icon.className = 'alb-track-icon';
+        icon.src = iconSrc; icon.alt = ''; icon.loading = 'lazy';
+      } else {
+        icon = document.createElement('span');
+        icon.className = 'alb-track-icon alb-track-icon-blank';
+        icon.textContent = '♪';
+      }
+      var nm = document.createElement('span'); nm.className = 'alb-pick-name'; nm.textContent = f.name;
+      row.appendChild(num); row.appendChild(icon); row.appendChild(nm);
+      if(idx >= 0){
+        [['↑', -1], ['↓', 1]].forEach(function(mv){
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'alb-mini-btn'; b.textContent = mv[0];
+          b.setAttribute('aria-label', mv[0] === '↑' ? 'Move track up' : 'Move track down');
+          b.addEventListener('click', function(e){
+            e.stopPropagation();
+            var j = idx + mv[1];
+            if(j < 0 || j >= builder.order.length) return;
+            var tmp = builder.order[idx]; builder.order[idx] = builder.order[j]; builder.order[j] = tmp;
+            renderPick();
+          });
+          row.appendChild(b);
+        });
+      }
+      row.addEventListener('click', function(){
+        var i = builder.order.indexOf(f.id);
+        if(i >= 0) builder.order.splice(i, 1); else builder.order.push(f.id);
+        renderPick();
+      });
+      box.appendChild(row);
+    });
+  }
+  function setKind(k){
+    builder.kind = k;
+    el('alb-kind-album').classList.toggle('on', k === 'album');
+    el('alb-kind-comp').classList.toggle('on', k === 'compilation');
+    el('album-create').textContent = k === 'compilation' ? 'Create compilation' : 'Create album';
+  }
+  function openBuilder(){
+    if(!window.BW || !BW.user){
+      say('The vault is members-only — join or log in to make an album.');
+      if(window.bwOpenModal) bwOpenModal();
+      return;
+    }
+    if(!albums){
+      say('The albums shelf is still waking — one quick notebook step (albums.sql) and it lights up.');
+      return;
+    }
+    builder = { kind:'album', order:[], coverFile:null, coverUrl:null };
+    el('alb-title').value = '';
+    el('alb-cover-prev').removeAttribute('src');
+    setKind('album'); renderPick();
+    el('album-modal').hidden = false;
+  }
+  function closeBuilder(){ el('album-modal').hidden = true; }
+  if(el('album-modal')){
+    el('alb-kind-album').addEventListener('click', function(){ setKind('album'); });
+    el('alb-kind-comp').addEventListener('click', function(){ setKind('compilation'); });
+    el('album-x').addEventListener('click', closeBuilder);
+    el('album-cancel').addEventListener('click', closeBuilder);
+    el('album-modal').addEventListener('click', function(e){
+      if(e.target === el('album-modal')) closeBuilder();
+    });
+    el('alb-cover-btn').addEventListener('click', function(){ el('alb-cover-picker').click(); });
+    el('alb-cover-picker').addEventListener('change', function(){
+      var file = this.files && this.files[0]; this.value = '';
+      if(!file) return;
+      builder.coverFile = file;
+      el('alb-cover-prev').src = URL.createObjectURL(file);
+      renderPick();   /* cover goes across every picked song at once */
+    });
+    el('album-create').addEventListener('click', function(){
+      var title = (el('alb-title').value || '').trim();
+      if(!title){ say('Give the album a title first.'); el('alb-title').focus(); return; }
+      if(!builder.order.length){ say('Tap at least one of your songs to put on it.'); return; }
+      var btn = this; btn.disabled = true; btn.textContent = 'Shelving…';
+      var done = function(msg){ btn.disabled = false; setKind(builder.kind); if(msg) say(msg); };
+      var makeAlbum = function(coverUrl){
+        BW.sb.from('albums').insert({
+          owner: BW.user.id, owner_name: BW.name || 'member',
+          title: title, kind: builder.kind, cover_url: coverUrl
+        }).select('id').then(function(r){
+          if(r.error || !r.data || !r.data.length){
+            done('That did not land: ' + (r.error ? r.error.message : 'no answer from the notebook')); return;
+          }
+          var rows = builder.order.map(function(fid, i){
+            return { album_id: r.data[0].id, file_id: fid, track_order: i };
+          });
+          BW.sb.from('album_tracks').insert(rows).then(function(r2){
+            if(r2.error){ done('Album made, but the tracks refused: ' + r2.error.message); bwFetchAlbums(); return; }
+            closeBuilder();
+            done('Album shelved — on File Share and your profile page, in the repository for good.');
+            bwFetchAlbums();
+          });
+        }, function(){ done('That did not land — try again in a moment.'); });
+      };
+      if(builder.coverFile && window.bwUploadFile){
+        bwUploadFile(builder.coverFile, null, function(res){
+          if(!res || res.error){ done('Cover art upload got lost — album not made yet, try again.'); return; }
+          makeAlbum(BW_CONFIG.WORKER_URL + '/f/' + bwKey(res.key));
+        });
+      } else makeAlbum(null);
+    });
+  }
+  var makeBtn = el('make-album-btn');
+  if(makeBtn) makeBtn.addEventListener('click', openBuilder);
+
+  /* profile page: albums under the member's name */
+  if(window.bwOpenUserPosts && !window.__bwAlbumsWrapped){
+    window.__bwAlbumsWrapped = true;
+    var origOpen = window.bwOpenUserPosts;
+    window.bwOpenUserPosts = function(name){
+      origOpen(name);
+      renderProfileAlbums(name);
+    };
+  }
+
+  /* wake-up: wait for the notebook connection, then load shelves */
+  var tries = 0;
+  (function wake(){
+    if(window.BW && BW.sb){ bwFetchAlbums(); return; }
+    if(++tries < 60) setTimeout(wake, 1000);
+  })();
+})();
+
 </script>
 </body>
 </html>
